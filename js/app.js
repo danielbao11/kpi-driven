@@ -54,7 +54,7 @@ let mode = "all",
   ready = false,
   timer,
   navigationChanged = false;
-let settingsRevision = 0;
+let loadFailed = false;
 const dateNow = () => new Date();
 $("#issue-date").textContent = fmt(dateNow(), {
   weekday: "long",
@@ -282,6 +282,18 @@ function updateDraft() {
   for (const r of content.querySelectorAll("[name=frequency]"))
     r.checked = draft.frequency === r.value;
 }
+function summarizeManualChoice() {
+  const field = $("#request");
+  if (!field.value.trim()) return;
+  if (!parsePreferences(field.value, draft).recognized)
+    field.dataset.applied = field.value.trim();
+  $("#request-response").textContent =
+    "Selected for your " +
+    draft.frequency +
+    " edition: " +
+    profileLabel(draft) +
+    ".";
+}
 function applyRequest() {
   const text = $("#request").value.trim();
   if (!text) {
@@ -366,6 +378,23 @@ function subscription() {
   );
 }
 function preview() {
+  if (!ready) {
+    const message = loadFailed
+      ? empty(
+          "Calendar unavailable",
+          "Try loading the campus listings again.",
+          "retry",
+          "Try again",
+        )
+      : '<p class="placeholder" role="status">Loading the latest campus listings…</p>';
+    show(
+      heading("Your email preview") +
+        '<div id="pending-preview">' +
+        message +
+        "</div>",
+    );
+    return;
+  }
   const rows = rankEvents(data.events, profile, dateNow()).slice(0, 5);
   show(
     heading("Your email preview") +
@@ -464,6 +493,8 @@ document.addEventListener("click", async (event) => {
   const b = event.target.closest("button,a");
   if (!b) return;
   if (b.hasAttribute("data-action")) {
+    if (["preferences", "preview", "subscribe"].includes(b.dataset.action))
+      await settingsReady;
     const fn = actions[b.dataset.action];
     if (fn) await fn();
     return;
@@ -492,6 +523,7 @@ document.addEventListener("click", async (event) => {
       ? draft.interests.filter((i) => i !== t)
       : [...draft.interests, t];
     updateDraft();
+    summarizeManualChoice();
     return;
   }
   if (b.dataset.save) {
@@ -517,7 +549,10 @@ document.addEventListener("click", async (event) => {
   }
 });
 document.addEventListener("change", (e) => {
-  if (e.target.name === "frequency" && draft) draft.frequency = e.target.value;
+  if (e.target.name === "frequency" && draft) {
+    draft.frequency = e.target.value;
+    summarizeManualChoice();
+  }
 });
 document.addEventListener("submit", async (e) => {
   if (e.target.id !== "pref-form") return;
@@ -535,7 +570,6 @@ document.addEventListener("submit", async (e) => {
     interests: INTERESTS.filter((t) => draft.interests.includes(t)),
     frequency: draft.frequency,
   };
-  settingsRevision++;
   const persisted = await writePreferences(profile);
   syncEdition();
   panel.close();
@@ -562,36 +596,44 @@ $("#more").addEventListener("click", () => {
   const row = records.querySelectorAll(".record")[shown];
   row?.querySelector("[data-event]")?.focus({ preventScroll: true });
 });
+// Restore settings independently of the calendar. Slow networks must not
+// overwrite new edits or make a returning student subscribe to the default feed.
+async function restoreSettings() {
+  const [stored, bookmarks] = await Promise.all([
+    readPreferences(),
+    readSavedIds(),
+  ]);
+  if (stored && Array.isArray(stored.interests)) {
+    profile = {
+      interests: stored.interests.filter((topic) => INTERESTS.includes(topic)),
+      frequency: ["daily", "weekly", "monthly"].includes(stored.frequency)
+        ? stored.frequency
+        : "weekly",
+    };
+  }
+  saved = new Set(bookmarks);
+  if (!navigationChanged && profile.interests.length) mode = "personal";
+  syncEdition();
+}
+
+const settingsReady = restoreSettings();
 async function initialize() {
+  loadFailed = false;
+  if (panel.open && $("#pending-preview")) preview();
   records.setAttribute("aria-busy", "true");
   try {
-    const snapshot = await loadBulletin();
-    const revision = settingsRevision;
-    const [p, bookmarks] = await Promise.all([
-      readPreferences(),
-      readSavedIds(),
-    ]);
+    const [snapshot] = await Promise.all([loadBulletin(), settingsReady]);
     data = snapshot;
-    if (revision === settingsRevision)
-      profile =
-        p && Array.isArray(p.interests)
-          ? {
-              interests: p.interests.filter((t) => INTERESTS.includes(t)),
-              frequency: ["daily", "weekly", "monthly"].includes(p.frequency)
-                ? p.frequency
-                : "weekly",
-            }
-          : { ...defaultProfile };
-    saved = new Set(bookmarks);
     ready = true;
-    if (!navigationChanged && profile.interests.length) mode = "personal";
-    syncEdition();
     $("#source-info").textContent =
       (data.cached ? "Showing saved listings from " : "Listings checked ") +
       fmt(data.updatedAt, { month: "short", day: "numeric", year: "numeric" }) +
       ". All times Pacific.";
     render();
+    if (panel.open && $("#pending-preview")) preview();
   } catch {
+    loadFailed = true;
+    if (panel.open && $("#pending-preview")) preview();
     records.innerHTML = empty(
       "Listings couldn’t load",
       "Check your connection and try again.",

@@ -102,7 +102,7 @@ function newEdition(events, profile, period, path) {
 
 function rss(profile, edition, path) {
   const audience = profile.interests.join(", ") || "Campus";
-  const title = `KPI Driven · ${audience} · ${profile.frequency}`;
+  const title = `Berkeley Bulletin · ${audience} · ${profile.frequency}`;
   const self = new URL(path, site).href;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
