@@ -1,0 +1,39 @@
+# Berkeley Bulletin
+
+[Open the bulletin](https://danielbao11.github.io/kpi-driven/)
+
+KPI Driven’s Fall 2026 Codebase Ramp Up Program project helps Berkeley students discover campus events and receive a personal email edition. The board uses real data from [UC Berkeley Events](https://events.berkeley.edu/). Its daily refresh looks 35 days ahead.
+
+## A two-minute demo
+
+1. Open **Set my interests** and enter “Send me AI research talks and workshops weekly.” Apply the request, check the topics it selected, and save. The For you view shows matching listings and explains the selections.
+2. Open an event for its time, venue, organizer, official listing and calendar links. Bookmark it, then reopen the site to see that the device remembers it.
+3. Under **Edit preferences**, enter “Only startups, monthly.” Save and open **Preview my edition** to see how the selection and cadence changed.
+4. Open **Email edition**, copy the personalized feed address, and paste it into the free guest form on Blogtrottr. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
+
+## How the demo works
+
+The browser imports the daily snapshot into IndexedDB and retrieves event and preference records during the main user journey. The importer consolidates cross-listings and stores topic weights with the phrases that produced them. The recommendation engine removes expired records, scores topics using the event title, category and description, and shows the nearest matching occurrence of recurring events. The natural-language preference editor recognizes seven campus-interest categories and supports additions, removals and changes of cadence. It uses transparent rules and runs on the device.
+
+The public Pages workflow creates an RSS edition for each combination of interests and daily, weekly or monthly delivery. A stable issue ID prevents duplicate deliveries within an edition period. Weekly issues turn over on Monday and monthly issues on the first of the month in Berkeley time. Delivery begins after the subscriber confirms with Blogtrottr and the provider detects a new issue. The board and preview always use current listings. A previously published email keeps its original selection. The full email address and subscription confirmation stay with the delivery service. The free plan includes ads. [Delivery help](https://blogtrottr.com/help)
+
+The scheduled job runs at 14:17 UTC on a standard public GitHub Actions runner. If the campus calendar is unavailable, the build tries the latest published snapshot. The board displays its actual update date and removes events that have already ended.
+
+## Run locally
+
+Requires Python 3.9+ to serve or refresh listings and Node.js 22+ to generate RSS feeds. There are no package dependencies or API keys.
+
+```sh
+python3 -m http.server 8080
+```
+
+Open http://localhost:8080. To refresh the bundled calendar or build email feeds, run the following from the repository root.
+
+```sh
+python3 scripts/refresh_events.py
+node scripts/mail-feeds.mjs --out _site/feeds
+```
+
+## Credits
+
+Campus photo by [Charlie Nguyen (brainchildvn)](https://commons.wikimedia.org/wiki/File:UCBerkeleyCampus.jpg), licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Cropped and tinted for the bulletin. Instrument Serif, DM Sans and IBM Plex Mono are bundled with their SIL Open Font Licenses in the assets directory. This is an independent student project.

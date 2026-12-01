@@ -1,0 +1,10 @@
+{
+  "name": "berkeley-bulletin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "refresh": "python3 scripts/refresh_events.py",
+    "feeds": "node scripts/mail-feeds.mjs"
+  }
+}

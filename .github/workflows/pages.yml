@@ -1,0 +1,54 @@
+name: Publish Berkeley Bulletin
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare the public site
+        run: |
+          mkdir -p _site
+          cp -R index.html style.css assets js data _site/
+      - name: Update Berkeley calendar
+        run: |
+          if ! python3 scripts/refresh_events.py --output _site/data/events.json; then
+            echo "::warning::Campus calendar unavailable. Recovering the latest published snapshot."
+            if curl -fsSL --retry 2 --max-time 30 https://danielbao11.github.io/kpi-driven/data/events.json -o /tmp/published-events.json; then
+              python3 -c "import json; data=json.load(open('/tmp/published-events.json')); assert data['events'] and data['updatedAt']"
+              cp /tmp/published-events.json _site/data/events.json
+            fi
+          fi
+      - name: Publish personalized email editions
+        run: node scripts/mail-feeds.mjs --data _site/data/events.json --out _site/feeds --reuse-published
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          retention-days: 1
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4
