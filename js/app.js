@@ -4,6 +4,7 @@ import {
   rankEvents,
   calendarUrl,
   formatWhen,
+  displayLocation,
 } from "./engine.js";
 import {
   loadBulletin,
@@ -142,7 +143,7 @@ function eventRow(e) {
     safe(time) +
     "</span><span>" +
     glyph("pin") +
-    safe(clean(e.location || "See event listing")) +
+    safe(clean(displayLocation(e))) +
     "</span></div>" +
     (ctx ? '<p class="reason">' + safe(e.reason) + "</p>" : "") +
     "</div>" +
@@ -332,7 +333,7 @@ function detail(id) {
       safe(formatWhen(e)) +
       "</li><li>" +
       glyph("pin") +
-      safe(clean(e.location || "See event listing")) +
+      safe(clean(displayLocation(e))) +
       "</li><li>" +
       glyph("library") +
       safe(clean(e.organizer || e.source)) +
@@ -415,7 +416,7 @@ function preview() {
                 "</a></h3><p>" +
                 safe(formatWhen(e)) +
                 " · " +
-                safe(clean(e.location)) +
+                safe(clean(displayLocation(e))) +
                 "</p><p>" +
                 safe(e.reason) +
                 "</p></div>",

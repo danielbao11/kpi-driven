@@ -5,6 +5,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 import {
   calendarUrl,
   formatWhen,
+  displayLocation,
   INTERESTS,
   rankEvents,
 } from "../js/engine.js";
@@ -74,7 +75,7 @@ function renderEvent(event) {
   const title = source
     ? `<a href="${escape(source)}">${escape(event.title)}</a>`
     : escape(event.title);
-  const details = [formatWhen(event), event.location, event.organizer]
+  const details = [formatWhen(event), displayLocation(event), event.organizer]
     .filter(Boolean)
     .map(escape)
     .join(" · ");

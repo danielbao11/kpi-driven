@@ -180,6 +180,18 @@ const time = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 });
+export function displayLocation(event) {
+  const raw = (event.location || "").trim();
+  const link = raw.match(/https?:\/\/\S+/i);
+  if (!link) return raw || "See event listing";
+  const venue = raw.replace(link[0], "").trim();
+  const meeting = /zoom\.us|meet\.google\.com|teams\.microsoft\.com/i.test(
+    link[0],
+  );
+  if (!meeting) return venue || "See event listing";
+  return venue ? venue + " or online" : "Online";
+}
+
 export function formatWhen(event) {
   const start = new Date(event.start);
   const end = event.end && new Date(event.end);
