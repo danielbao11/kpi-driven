@@ -9,7 +9,7 @@ KPI Driven’s Fall 2026 Codebase Ramp Up Program project helps Berkeley student
 1. Open **Set my interests** and enter “Send me AI research talks and workshops weekly.” Apply the request, check the topics it selected, and save. The For you view shows matching listings and explains the selections.
 2. Open an event for its time, venue, organizer, official listing and calendar links. Bookmark it, then reopen the site to see that the device remembers it.
 3. Under **Edit preferences**, enter “Only startups, monthly.” Save and open **Preview my edition** to see how the selection and cadence changed.
-4. Open **Email edition**, copy the personalized feed address, and paste it into the free guest form on Blogtrottr. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
+4. Open **Email edition** and select **Continue to email signup**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
 
 ## How the demo works
 
@@ -27,7 +27,7 @@ Requires Python 3.9+ to serve or refresh listings and Node.js 22+ to generate RS
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080. To refresh the bundled calendar or build email feeds, run the following from the repository root.
+Open http://localhost:8080. Run `npm test` for the ranking, preference, calendar and newsletter scheduling regression tests. To refresh the bundled calendar or build email feeds, run the following from the repository root.
 
 ```sh
 python3 scripts/refresh_events.py

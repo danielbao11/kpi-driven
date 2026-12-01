@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 14 * * *'
+    - cron: "17 14 * * *"
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +19,9 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: "22"
+      - name: Verify recommendations, calendar dates, and email schedules
+        run: npm test
       - name: Prepare the public site
         run: |
           mkdir -p _site

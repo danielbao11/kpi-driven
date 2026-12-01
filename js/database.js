@@ -8,7 +8,7 @@ let recentSnapshot;
 
 function openDatabase() {
   if (connection) return connection;
-  connection = new Promise(resolve => {
+  connection = new Promise((resolve) => {
     let request;
     try {
       if (!globalThis.indexedDB) return resolve(null);
@@ -19,7 +19,7 @@ function openDatabase() {
     let blocked = false;
     request.onupgradeneeded = () => {
       const db = request.result;
-      db.createObjectStore("events", {keyPath: "id"});
+      db.createObjectStore("events", { keyPath: "id" });
       db.createObjectStore("settings");
       db.createObjectStore("catalog");
     };
@@ -35,7 +35,10 @@ function openDatabase() {
         connection = undefined;
         return;
       }
-      db.onversionchange = () => { db.close(); connection = undefined; };
+      db.onversionchange = () => {
+        db.close();
+        connection = undefined;
+      };
       resolve(db);
     };
   });
@@ -45,15 +48,26 @@ function openDatabase() {
 function completion(transaction) {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = resolve;
-    transaction.onabort = () => reject(transaction.error || new Error("Local database transaction failed."));
-    transaction.onerror = () => reject(transaction.error || new Error("Local database access failed."));
+    transaction.onabort = () =>
+      reject(
+        transaction.error || new Error("Local database transaction failed."),
+      );
+    transaction.onerror = () =>
+      reject(transaction.error || new Error("Local database access failed."));
   });
 }
 
 function validSnapshot(data) {
-  return data && Array.isArray(data.events) && Array.isArray(data.sources) &&
+  return (
+    data &&
+    Array.isArray(data.events) &&
+    Array.isArray(data.sources) &&
     Number.isFinite(Date.parse(data.updatedAt)) &&
-    data.events.every(event => event && typeof event.id === "string" && event.title && event.start);
+    data.events.every(
+      (event) =>
+        event && typeof event.id === "string" && event.title && event.start,
+    )
+  );
 }
 
 async function storeSnapshot(db, snapshot) {
@@ -63,11 +77,18 @@ async function storeSnapshot(db, snapshot) {
   const query = catalog.get("meta");
   query.onsuccess = () => {
     // An older CDN response from another tab must not roll back the catalog.
-    if (query.result && Date.parse(query.result.updatedAt) >= Date.parse(snapshot.updatedAt)) return;
+    if (
+      query.result &&
+      Date.parse(query.result.updatedAt) >= Date.parse(snapshot.updatedAt)
+    )
+      return;
     const store = tx.objectStore("events");
     store.clear();
     for (const event of snapshot.events) store.put(event);
-    catalog.put({updatedAt: snapshot.updatedAt, sources: snapshot.sources}, "meta");
+    catalog.put(
+      { updatedAt: snapshot.updatedAt, sources: snapshot.sources },
+      "meta",
+    );
   };
   await done;
 }
@@ -80,18 +101,22 @@ async function readSnapshot(db) {
   await done;
   if (!metareq.result) return null;
   // getAll returns primary-key order. The feed's browsing order is chronological.
-  const events = records.result.sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
-  return {...metareq.result, events};
+  const events = records.result.sort(
+    (a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title),
+  );
+  return { ...metareq.result, events };
 }
 
 export async function loadBulletin(snapshotUrl = "./data/events.json") {
   const dbPromise = openDatabase();
   let networkData, networkError;
   try {
-    const response = await fetch(snapshotUrl, {cache: "no-cache"});
-    if (!response.ok) throw new Error("The campus calendar returned " + response.status + ".");
+    const response = await fetch(snapshotUrl, { cache: "no-cache" });
+    if (!response.ok)
+      throw new Error("The campus calendar returned " + response.status + ".");
     networkData = await response.json();
-    if (!validSnapshot(networkData)) throw new Error("The campus calendar file is invalid.");
+    if (!validSnapshot(networkData))
+      throw new Error("The campus calendar file is invalid.");
   } catch (error) {
     networkError = error;
     networkData = null;
@@ -107,9 +132,14 @@ export async function loadBulletin(snapshotUrl = "./data/events.json") {
     }
     try {
       const data = await readSnapshot(db);
-      if (data && (stored || !networkData || Date.parse(data.updatedAt) >= Date.parse(networkData.updatedAt))) {
+      if (
+        data &&
+        (stored ||
+          !networkData ||
+          Date.parse(data.updatedAt) >= Date.parse(networkData.updatedAt))
+      ) {
         recentSnapshot = data;
-        return {...data, cached: !networkData, temporary: false};
+        return { ...data, cached: !networkData, temporary: false };
       }
     } catch {
       // Private browsing and storage eviction can make IDB unavailable.
@@ -117,9 +147,10 @@ export async function loadBulletin(snapshotUrl = "./data/events.json") {
   }
   if (networkData) {
     recentSnapshot = networkData;
-    return {...networkData, cached: false, temporary: true};
+    return { ...networkData, cached: false, temporary: true };
   }
-  if (recentSnapshot) return {...recentSnapshot, cached: true, temporary: true};
+  if (recentSnapshot)
+    return { ...recentSnapshot, cached: true, temporary: true };
   throw networkError || new Error("The campus calendar could not be loaded.");
 }
 
@@ -128,7 +159,9 @@ async function readSetting(key) {
   try {
     const local = JSON.parse(localStorage.getItem(FALLBACK_PREFIX + key));
     if (local && (!row || local.updatedAt > row.updatedAt)) row = local;
-  } catch { /* Browser storage may be disabled. */ }
+  } catch {
+    /* Browser storage may be disabled. */
+  }
   try {
     const db = await openDatabase();
     if (db) {
@@ -136,20 +169,25 @@ async function readSetting(key) {
       const done = completion(tx);
       const req = tx.objectStore("settings").get(key);
       await done;
-      if (req.result && (!row || req.result.updatedAt >= row.updatedAt)) row = req.result;
+      if (req.result && (!row || req.result.updatedAt >= row.updatedAt))
+        row = req.result;
     }
-  } catch { /* Use the localStorage or in-memory copy. */ }
+  } catch {
+    /* Use the localStorage or in-memory copy. */
+  }
   return row?.value;
 }
 
 async function writeSetting(key, value) {
-  const row = {updatedAt: Date.now(), value};
+  const row = { updatedAt: Date.now(), value };
   memory.set(key, row);
   let persisted = false;
   try {
     localStorage.setItem(FALLBACK_PREFIX + key, JSON.stringify(row));
     persisted = true;
-  } catch { /* IndexedDB can still be available. */ }
+  } catch {
+    /* IndexedDB can still be available. */
+  }
   try {
     const db = await openDatabase();
     if (db) {
@@ -159,16 +197,25 @@ async function writeSetting(key, value) {
       await done;
       persisted = true;
     }
-  } catch { /* Keep preferences for this session. */ }
+  } catch {
+    /* Keep preferences for this session. */
+  }
   return persisted;
 }
 
-export async function readPreferences() { return (await readSetting("profile")) || null; }
-export function writePreferences(profile) { return writeSetting("profile", profile); }
+export async function readPreferences() {
+  return (await readSetting("profile")) || null;
+}
+export function writePreferences(profile) {
+  return writeSetting("profile", profile);
+}
 export async function readSavedIds() {
   const ids = await readSetting("saved");
   return Array.isArray(ids) ? ids : [];
 }
 export function writeSavedIds(ids) {
-  return writeSetting("saved", [...new Set(ids)].filter(id => typeof id === "string"));
+  return writeSetting(
+    "saved",
+    [...new Set(ids)].filter((id) => typeof id === "string"),
+  );
 }

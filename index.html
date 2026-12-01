@@ -1,66 +1,221 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#faf9f3">
-  <meta name="description" content="Find Berkeley talks, workshops and campus events, and build a personal email edition.">
-  <title>Berkeley Bulletin | The Campus Edit</title>
-  <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="./assets/serif.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-</head>
-<body>
-  <a class="skip" href="#listings">Skip to campus listings</a>
-  <header class="top"><div class="wrap top-inner">
-    <a href="#top" class="brand" data-home><img src="./assets/mark.svg" alt="" width="33" height="33">Berkeley Bulletin</a>
-    <nav aria-label="Main navigation">
-      <a class="nav-item active" href="#listings" data-browse>Bulletin</a>
-      <button type="button" class="nav-item" data-action="saved"><i data-icon="bookmark"></i>Saved<span id="saved-count"></span></button>
-      <button type="button" class="top-email" data-action="subscribe"><i data-icon="mail"></i><span>Email edition</span></button>
-    </nav>
-  </div></header>
-  <main class="wrap" id="top">
-    <section class="hero" aria-labelledby="hero-heading">
-      <div class="hero-copy">
-        <div class="eyebrow issue-date"><span class="rule"></span><time id="issue-date">UC Berkeley</time></div>
-        <h1 id="hero-heading">The Campus <em>Edit.</em></h1>
-        <p>Talks, workshops, and things worth showing up for at Berkeley. Pick your interests to build your own edition.</p>
-        <button class="button primary" type="button" data-action="preferences"><i data-icon="sliders"></i>Set my interests</button>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f3" />
+    <meta
+      name="description"
+      content="Find Berkeley talks, workshops and campus events, and build a personal email edition."
+    />
+    <title>Berkeley Bulletin | The Campus Edit</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./assets/serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#listings">Skip to campus listings</a>
+    <header class="top">
+      <div class="wrap top-inner">
+        <a href="#top" class="brand" data-home
+          ><img src="./assets/mark.svg" alt="" width="33" height="33" />Berkeley
+          Bulletin</a
+        >
+        <nav aria-label="Main navigation">
+          <a class="nav-item active" href="#listings" data-browse>Bulletin</a>
+          <button type="button" class="nav-item" data-action="saved">
+            <i data-icon="bookmark"></i>Saved<span id="saved-count"></span>
+          </button>
+          <button type="button" class="top-email" data-action="subscribe">
+            <i data-icon="mail"></i><span>Email edition</span>
+          </button>
+        </nav>
       </div>
-      <figure class="postcard">
-        <div class="photo-mat"><img class="campus-photo" src="./assets/memorial-glade.webp" alt="Sather Tower rises behind Doe Library and the paths of Memorial Glade.">
-          <div class="postmark" aria-hidden="true"><svg viewBox="0 0 150 73"><g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="39" cy="36" r="31"/><circle cx="39" cy="36" r="26"/><path d="M14 35h50M16 41h46M71 27c18-11 30 10 51 1s24-5 26-4M71 33c18-11 30 10 51 1s24-5 26-4M71 39c18-11 30 10 51 1s24-5 26-4M71 45c18-11 30 10 51 1s24-5 26-4"/></g><text x="39" y="29" text-anchor="middle">BERKELEY</text><text x="39" y="52" text-anchor="middle">CALIF.</text></svg></div>
+    </header>
+    <main class="wrap" id="top">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <div class="eyebrow issue-date">
+            <span class="rule"></span><time id="issue-date">UC Berkeley</time>
+          </div>
+          <h1 id="hero-heading">The Campus <em>Edit.</em></h1>
+          <p>
+            Talks, workshops, and things worth showing up for at Berkeley. Pick
+            your interests to build your own edition.
+          </p>
+          <button
+            class="button primary"
+            type="button"
+            data-action="preferences"
+          >
+            <i data-icon="sliders"></i>Set my interests
+          </button>
         </div>
-        <figcaption><span>Memorial Glade</span><span>Berkeley, CA</span></figcaption>
-      </figure>
-    </section>
-    <div class="desk">
-      <section id="listings" aria-labelledby="list-title">
-        <div class="section-head"><div><div class="eyebrow section-kicker"><span class="square"></span>On campus</div><h2 id="list-title">The bulletin board</h2></div><button class="search-toggle icon-button" data-action="search" aria-expanded="false" aria-controls="search-area" aria-label="Search listings"><i data-icon="search"></i></button></div>
-        <div id="search-area" hidden><label for="search">Search by title, topic, or place</label><input id="search" type="search" placeholder="Search campus listings" autocomplete="off"></div>
-        <div class="board-controls"><div class="view-modes" aria-label="Listing view"><button type="button" data-mode="all" aria-pressed="true">Coming up</button><button type="button" data-mode="personal" aria-pressed="false">For you</button></div><label class="filter"><i data-icon="filter"></i><select id="topic" aria-label="Filter by topic"><option value="">All topics</option></select><i data-icon="chevron"></i></label></div>
-        <div id="results-summary" class="sr" aria-live="polite"></div>
-        <div id="records" aria-busy="true"><p class="placeholder">Loading campus listings…</p></div>
-        <button class="button more" type="button" id="more" hidden>Show more events</button>
+        <figure class="postcard">
+          <div class="photo-mat">
+            <img
+              class="campus-photo"
+              src="./assets/memorial-glade.webp"
+              alt="Sather Tower rises behind Doe Library and the paths of Memorial Glade."
+            />
+            <div class="postmark" aria-hidden="true">
+              <svg viewBox="0 0 150 73">
+                <g fill="none" stroke="currentColor" stroke-width="1.4">
+                  <circle cx="39" cy="36" r="31" />
+                  <circle cx="39" cy="36" r="26" />
+                  <path
+                    d="M14 35h50M16 41h46M71 27c18-11 30 10 51 1s24-5 26-4M71 33c18-11 30 10 51 1s24-5 26-4M71 39c18-11 30 10 51 1s24-5 26-4M71 45c18-11 30 10 51 1s24-5 26-4"
+                  />
+                </g>
+                <text x="39" y="29" text-anchor="middle">BERKELEY</text>
+                <text x="39" y="52" text-anchor="middle">CALIF.</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption>
+            <span>Memorial Glade</span><span>Berkeley, CA</span>
+          </figcaption>
+        </figure>
       </section>
-      <aside>
-        <section class="edition" aria-labelledby="edition-title"><div class="airmail"></div><div class="edition-inside">
-          <div class="edition-kicker"><span class="eyebrow">Email dispatch</span><i class="edition-stamp" data-icon="mailstamp"></i></div>
-          <h2 id="edition-title">Your edition</h2>
-          <p>A personal digest of upcoming events, delivered on your schedule.</p>
-          <dl><div><dt>Interests</dt><dd id="side-interests">All campus topics</dd></div><div><dt>Frequency</dt><dd id="side-frequency">Weekly</dd></div></dl>
-          <button type="button" class="button outline" data-action="preview"><i data-icon="eye"></i>Preview my edition</button>
-          <button type="button" class="text-action" data-action="preferences">Edit preferences</button>
-        </div></section>
-        <div class="source-note"><i data-icon="library"></i><div><b>From Berkeley calendars</b><p id="source-info">Listings link back to their campus organizers.</p></div></div>
-      </aside>
-    </div>
-  </main>
-  <footer class="wrap"><span>Berkeley Bulletin <b>·</b> A KPI Driven project</span><button class="footer-link" data-action="about">Sources &amp; credits</button></footer>
-  <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-wrap"><div class="dialog-cap"><span class="eyebrow">Berkeley Bulletin</span><button type="button" class="icon-button" aria-label="Close dialog" data-action="close"><i data-icon="x"></i></button></div><div id="panel-content"></div></div></dialog>
-  <div class="toast" role="status" id="toast"></div>
-  <noscript><p class="wrap">Enable JavaScript to personalize your edition. <a href="https://events.berkeley.edu/">Browse UC Berkeley’s calendar.</a></p></noscript>
-  <script src="./js/app.js" type="module"></script>
-</body>
+      <div class="desk">
+        <section id="listings" aria-labelledby="list-title">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow section-kicker">
+                <span class="square"></span>On campus
+              </div>
+              <h2 id="list-title">The bulletin board</h2>
+            </div>
+            <button
+              class="search-toggle icon-button"
+              data-action="search"
+              aria-expanded="false"
+              aria-controls="search-area"
+              aria-label="Search listings"
+            >
+              <i data-icon="search"></i>
+            </button>
+          </div>
+          <div id="search-area" hidden>
+            <label for="search">Search by title, topic, or place</label
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search campus listings"
+              autocomplete="off"
+            />
+          </div>
+          <div class="board-controls">
+            <div class="view-modes" aria-label="Listing view">
+              <button type="button" data-mode="all" aria-pressed="true">
+                Coming up</button
+              ><button type="button" data-mode="personal" aria-pressed="false">
+                For you
+              </button>
+            </div>
+            <label class="filter"
+              ><i data-icon="filter"></i
+              ><select id="topic" aria-label="Filter by topic">
+                <option value="">All topics</option></select
+              ><i data-icon="chevron"></i
+            ></label>
+          </div>
+          <div id="results-summary" class="sr" aria-live="polite"></div>
+          <div id="records" aria-busy="true">
+            <p class="placeholder">Loading campus listings…</p>
+          </div>
+          <button class="button more" type="button" id="more" hidden>
+            Show more events
+          </button>
+        </section>
+        <aside>
+          <section class="edition" aria-labelledby="edition-title">
+            <div class="airmail"></div>
+            <div class="edition-inside">
+              <div class="edition-kicker">
+                <span class="eyebrow">Email dispatch</span
+                ><i class="edition-stamp" data-icon="mailstamp"></i>
+              </div>
+              <h2 id="edition-title">Your edition</h2>
+              <p>
+                A personal digest of upcoming events, delivered on your
+                schedule.
+              </p>
+              <dl>
+                <div>
+                  <dt>Interests</dt>
+                  <dd id="side-interests">All campus topics</dd>
+                </div>
+                <div>
+                  <dt>Frequency</dt>
+                  <dd id="side-frequency">Weekly</dd>
+                </div>
+              </dl>
+              <button
+                type="button"
+                class="button outline"
+                data-action="preview"
+              >
+                <i data-icon="eye"></i>Preview my edition
+              </button>
+              <button
+                type="button"
+                class="text-action"
+                data-action="preferences"
+              >
+                Edit preferences
+              </button>
+            </div>
+          </section>
+          <div class="source-note">
+            <i data-icon="library"></i>
+            <div>
+              <b>From Berkeley calendars</b>
+              <p id="source-info">
+                Listings link back to their campus organizers.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer class="wrap">
+      <span>Berkeley Bulletin <b>·</b> A KPI Driven project</span
+      ><button class="footer-link" data-action="about">
+        Sources &amp; credits
+      </button>
+    </footer>
+    <dialog id="panel" aria-labelledby="panel-title">
+      <div class="dialog-wrap">
+        <div class="dialog-cap">
+          <span class="eyebrow">Berkeley Bulletin</span
+          ><button
+            type="button"
+            class="icon-button"
+            aria-label="Close dialog"
+            data-action="close"
+          >
+            <i data-icon="x"></i>
+          </button>
+        </div>
+        <div id="panel-content"></div>
+      </div>
+    </dialog>
+    <div class="toast" role="status" id="toast"></div>
+    <noscript
+      ><p class="wrap">
+        Enable JavaScript to personalize your edition.
+        <a href="https://events.berkeley.edu/"
+          >Browse UC Berkeley’s calendar.</a
+        >
+      </p></noscript
+    >
+    <script src="./js/app.js" type="module"></script>
+  </body>
 </html>

@@ -5,6 +5,7 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "refresh": "python3 scripts/refresh_events.py",
-    "feeds": "node scripts/mail-feeds.mjs"
+    "feeds": "node scripts/mail-feeds.mjs",
+    "test": "node --test"
   }
 }

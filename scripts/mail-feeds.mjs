@@ -2,7 +2,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
-import { calendarUrl, formatWhen, INTERESTS, rankEvents } from "../js/engine.js";
+import {
+  calendarUrl,
+  formatWhen,
+  INTERESTS,
+  rankEvents,
+} from "../js/engine.js";
 import { FREQUENCIES, getDigestFeedPath, SITE_URL } from "../js/mail.js";
 
 const { values } = parseArgs({
@@ -19,24 +24,39 @@ const now = new Date(values.now);
 const out = resolve(values.out);
 const pacific = "America/Los_Angeles";
 const localDate = new Intl.DateTimeFormat("en-CA", {
-  timeZone: pacific, year: "numeric", month: "2-digit", day: "2-digit",
+  timeZone: pacific,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
 });
 const editionDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: pacific, month: "short", day: "numeric", year: "numeric",
+  timeZone: pacific,
+  month: "short",
+  day: "numeric",
+  year: "numeric",
 });
 
-const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-const escape = value => String(value ?? "").replace(/[&<>"']/g, char => entities[char]);
-const calendarDate = date => new Date(date).toISOString().slice(0, 10);
+const entities = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;",
+};
+const escape = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (char) => entities[char]);
+const calendarDate = (date) => new Date(date).toISOString().slice(0, 10);
 
 // Calendar periods follow Berkeley time and remain stable across DST and year changes.
 function periodKey(frequency) {
-  const parts = Object.fromEntries(localDate.formatToParts(now).map(p => [p.type, p.value]));
+  const parts = Object.fromEntries(
+    localDate.formatToParts(now).map((p) => [p.type, p.value]),
+  );
   const day = `${parts.year}-${parts.month}-${parts.day}`;
   if (frequency === "daily") return day;
   if (frequency === "monthly") return day.slice(0, 7);
   const monday = new Date(`${day}T00:00:00Z`);
-  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
   return calendarDate(monday);
 }
 
@@ -51,8 +71,13 @@ function safeLink(href) {
 
 function renderEvent(event) {
   const source = safeLink(event.url) || safeLink(event.sourceUrl);
-  const title = source ? `<a href="${escape(source)}">${escape(event.title)}</a>` : escape(event.title);
-  const details = [formatWhen(event), event.location, event.organizer].filter(Boolean).map(escape).join(" · ");
+  const title = source
+    ? `<a href="${escape(source)}">${escape(event.title)}</a>`
+    : escape(event.title);
+  const details = [formatWhen(event), event.location, event.organizer]
+    .filter(Boolean)
+    .map(escape)
+    .join(" · ");
   const calendar = `<a href="${escape(calendarUrl(event))}">Add to Google Calendar</a>`;
   return `<li><p><strong>${title}</strong><br>${details}<br>${escape(event.reason)}<br>${calendar}</p></li>`;
 }
@@ -63,12 +88,15 @@ function newEdition(events, profile, period, path) {
   const summary = ranked.length
     ? `<ol>${ranked.map(renderEvent).join("")}</ol>`
     : "<p>No upcoming matches appeared in our latest campus listings. Check the board for other opportunities.</p>";
-  const body = `<p>Your ${profile.frequency} Berkeley picks for ${escape(interests)}.</p>${summary}`
-    + `<p><a href="${escape(site.href)}">Explore the campus board</a></p>`;
+  const body =
+    `<p>Your ${profile.frequency} Berkeley picks for ${escape(interests)}.</p>${summary}` +
+    `<p><a href="${escape(site.href)}">Explore the campus board</a></p>`;
   return {
-    period, date: now.toUTCString(),
+    period,
+    date: now.toUTCString(),
     title: `Your ${profile.frequency} Berkeley picks · ${editionDate.format(now)}`,
-    id: `${new URL(path, site).href}#${period}`, body,
+    id: `${new URL(path, site).href}#${period}`,
+    body,
   };
 }
 
@@ -103,31 +131,45 @@ async function previousEditions() {
       signal: AbortSignal.timeout(20000),
     });
     if (response.status === 404) return {};
-    if (!response.ok) throw new Error(`Prior editions responded with ${response.status}`);
+    if (!response.ok)
+      throw new Error(`Prior editions responded with ${response.status}`);
     bytes = Buffer.from(await response.arrayBuffer());
   }
-  const payload = JSON.parse(bytes[0] === 31 && bytes[1] === 139 ? gunzipSync(bytes) : bytes);
-  if (payload.version !== 1 || !payload.editions) throw new Error("Unrecognized prior editions");
+  const payload = JSON.parse(
+    bytes[0] === 31 && bytes[1] === 139 ? gunzipSync(bytes) : bytes,
+  );
+  if (payload.version !== 1 || !payload.editions)
+    throw new Error("Unrecognized prior editions");
   return payload.editions;
 }
 
 const { events } = JSON.parse(await readFile(resolve(values.data), "utf8"));
-if (!Array.isArray(events)) throw new Error("Event snapshot must contain an events array");
+if (!Array.isArray(events))
+  throw new Error("Event snapshot must contain an events array");
 const previous = await previousEditions();
 const editions = {};
 let topics = [[]];
-for (const interest of INTERESTS) topics = topics.concat(topics.map(names => [...names, interest]));
+for (const interest of INTERESTS)
+  topics = topics.concat(topics.map((names) => [...names, interest]));
 for (const frequency of FREQUENCIES) {
   const period = periodKey(frequency);
   for (const interests of topics) {
     const profile = { frequency, interests };
     const path = getDigestFeedPath(profile);
-    const edition = previous[path]?.period === period ? previous[path] : newEdition(events, profile, period, path);
+    const edition =
+      previous[path]?.period === period
+        ? previous[path]
+        : newEdition(events, profile, period, path);
     editions[path] = edition;
     const file = join(out, path.slice("feeds/".length));
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, rss(profile, edition, path));
   }
 }
-await writeFile(join(out, "editions.json.gz"), gzipSync(JSON.stringify({ version: 1, editions })));
-console.log(`Generated ${Object.keys(editions).length} public digest feeds in ${out}.`);
+await writeFile(
+  join(out, "editions.json.gz"),
+  gzipSync(JSON.stringify({ version: 1, editions })),
+);
+console.log(
+  `Generated ${Object.keys(editions).length} public digest feeds in ${out}.`,
+);
