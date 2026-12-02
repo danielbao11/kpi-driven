@@ -3,6 +3,8 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
 import {
+  areCrossListed,
+  calendarRange,
   calendarUrl,
   formatWhen,
   displayLocation,
@@ -83,6 +85,48 @@ function renderEvent(event) {
   return `<li><p><strong>${title}</strong><br>${details}<br>${escape(event.reason)}<br>${calendar}</p></li>`;
 }
 
+function officialListingsByUrl(events) {
+  const listings = new Map();
+  for (const event of events) {
+    const href = safeLink(event.url);
+    if (!href || !/(^|\.)berkeley\.edu$/.test(new URL(href).hostname)) continue;
+    const key = escape(href);
+    // Some recurring campus events reuse one URL for multiple occurrences.
+    listings.set(key, listings.has(key) ? null : event);
+  }
+  return listings;
+}
+
+// Match only the linked list item emitted by renderEvent. The calendar link
+// records the original year, start, end and room even when the source changes.
+const publishedRow =
+  /<li><p><strong><a href="([^"<]+)">([^<]*)<\/a><\/strong><br>([^<]*)<br>[^<]*<br><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)">Add to Google Calendar<\/a><\/p><\/li>/g;
+
+function removeArchivedCrossListings(edition, listings) {
+  const kept = [];
+  const body = edition.body.replace(
+    publishedRow,
+    (row, href, title, detail, query) => {
+      const event = listings.get(href);
+      if (!event || escape(event.title) !== title || event.allDay) return row;
+      if (!(Date.parse(event.end) > Date.parse(event.start))) return row;
+      const calendar = new URLSearchParams(query.replaceAll("&amp;", "&"));
+      if (
+        !detail.startsWith(escape(formatWhen(event)) + " · ") ||
+        calendar.get("dates") !== calendarRange(event).join("/") ||
+        calendar.get("location") !== (event.location || "") ||
+        calendar.get("text") !== event.title
+      )
+        return row;
+      if (kept.some((other) => other !== event && areCrossListed(other, event)))
+        return "";
+      kept.push(event);
+      return row;
+    },
+  );
+  return body === edition.body ? edition : { ...edition, body };
+}
+
 function newEdition(events, profile, period, id) {
   const ranked = rankEvents(events, profile, now).slice(0, 5);
   const interests = profile.interests.join(", ") || "all campus interests";
@@ -148,6 +192,7 @@ const { events } = JSON.parse(await readFile(resolve(values.data), "utf8"));
 if (!Array.isArray(events))
   throw new Error("Event snapshot must contain an events array");
 const previous = await previousEditions();
+const listings = officialListingsByUrl(events);
 const editions = {};
 let topics = [[]];
 for (const interest of INTERESTS)
@@ -160,7 +205,7 @@ for (const frequency of FREQUENCIES) {
     const id = `${new URL(path, site).href}#${period}`;
     const edition =
       previous[path]?.id === id
-        ? previous[path]
+        ? removeArchivedCrossListings(previous[path], listings)
         : newEdition(events, profile, period, id);
     editions[path] = edition;
     const file = join(out, path.slice("feeds/".length));

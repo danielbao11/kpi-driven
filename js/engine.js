@@ -178,6 +178,15 @@ function sameTalkTitle(first, second) {
   );
 }
 
+export function areCrossListed(first, second) {
+  const slot = crossListingSlot(first);
+  return Boolean(
+    slot &&
+      slot === crossListingSlot(second) &&
+      sameTalkTitle(normalizedWords(first.title), normalizedWords(second.title)),
+  );
+}
+
 export function rankEvents(events, profile = {}, now = new Date()) {
   const interests = new Set(
     (profile.interests || []).filter((topic) => INTERESTS.includes(topic)),
