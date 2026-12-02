@@ -19,10 +19,39 @@ export const INTERESTS = Object.freeze(Object.keys(vocabulary));
 const LA = "America/Los_Angeles";
 const cadence =
   /\b(daily|every day|each day|once a day|weekly|every week|each week|once a week|monthly|every month|each month|once a month)\b/gi;
-const actions =
-  /\b(don['’]t want|do not want|no longer|not interested in|not into|without|remove|exclude|avoid|skip|drop|no|not|except|add|include|keep|also want|interested in|but|instead add)\b|[.;!?]/gi;
-const negative =
-  /^(don['’]t want|do not want|no longer|not interested in|not into|without|remove|exclude|avoid|skip|drop|no|not|except)$/i;
+// A negative verb can govern several topics until the user adds a new clause.
+const negativeVerb = String.raw`(?:don['’]t|do not) (?:want|send|show|include|recommend|add|give|like)(?: me)?|no longer|not interested in|not into|without|remove|exclude|avoid|skip|drop|except|no|not`;
+const actions = new RegExp(
+  String.raw`\b(${negativeVerb}|add|include|keep|also want|interested in|but|instead add)\b|[.;!?]`,
+  "gi",
+);
+const negative = new RegExp(`^(?:${negativeVerb})$`, "i");
+
+// Apply negation to the frequency phrase itself. A distant negative topic,
+// as in "no workshops, send weekly", does not negate the requested cadence.
+const negatesCadence =
+  /\b(?:not|no|never|instead of|rather than|(?:don['’]t|do not) (?:send|email|deliver)(?: me)?)(?: (?:a|an|the|emails?|digests?|newsletters?|issues?))*\s*$/i;
+function requestedCadence(text) {
+  let accepted = "";
+  const negatedSpans = [];
+  let priorEnd = 0;
+  let priorNegated = false;
+  for (const match of text.matchAll(cadence)) {
+    const prefix = text.slice(priorEnd, match.index);
+    const negativePrefix = prefix.match(negatesCadence);
+    const negated =
+      negativePrefix || (priorNegated && /^\s*(?:or|and)\s*$/i.test(prefix));
+    if (negativePrefix)
+      negatedSpans.push([
+        priorEnd + negativePrefix.index,
+        match.index + match[0].length,
+      ]);
+    if (!negated) accepted = match[0].toLowerCase();
+    priorEnd = match.index + match[0].length;
+    priorNegated = negated;
+  }
+  return { accepted, negatedSpans };
+}
 
 export function parsePreferences(input, existing = {}) {
   const text = String(input || "");
@@ -34,8 +63,7 @@ export function parsePreferences(input, existing = {}) {
   )
     ? existing.frequency
     : "weekly";
-  const matchedCadences = [...text.matchAll(cadence)];
-  const lastCadence = matchedCadences.at(-1)?.[0].toLowerCase() || "";
+  const { accepted: lastCadence, negatedSpans } = requestedCadence(text);
   const frequency = !lastCadence
     ? existingFrequency
     : /day|daily/.test(lastCadence)
@@ -44,10 +72,17 @@ export function parsePreferences(input, existing = {}) {
         ? "weekly"
         : "monthly";
 
-  const operations = [...text.matchAll(actions)].map((match) => ({
-    position: match.index,
-    action: negative.test(match[0]) ? "remove" : "add",
-  }));
+  const operations = [...text.matchAll(actions)]
+    .filter(
+      (match) =>
+        !negatedSpans.some(
+          ([start, end]) => match.index >= start && match.index < end,
+        ),
+    )
+    .map((match) => ({
+      position: match.index,
+      action: negative.test(match[0]) ? "remove" : "add",
+    }));
   const mentions = Object.entries(vocabulary)
     .flatMap(([topic, pattern]) =>
       [...text.matchAll(pattern)].map((match) => ({
@@ -78,7 +113,7 @@ export function parsePreferences(input, existing = {}) {
   return {
     interests,
     frequency,
-    recognized: mentions.length > 0 || matchedCadences.length > 0,
+    recognized: mentions.length > 0 || Boolean(lastCadence),
     added: interests.filter((topic) => !current.has(topic)),
     removed: [...current].filter((topic) => !selection.has(topic)),
     mentioned: [...new Set(mentions.map((mention) => mention.topic))],
@@ -87,6 +122,61 @@ export function parsePreferences(input, existing = {}) {
 }
 
 const list = new Intl.ListFormat("en", { type: "conjunction" });
+
+export function isUpcoming(event, now = new Date()) {
+  const moment = typeof now === "number" ? now : new Date(now).getTime();
+  const start = Date.parse(event.start);
+  const end = event.end ? Date.parse(event.end) : start;
+  return (
+    Number.isFinite(start) &&
+    Number.isFinite(end) &&
+    (event.end ? end > moment : start >= moment)
+  );
+}
+
+function normalizedWords(value) {
+  return String(value || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+// Different campus calendars may move the room to the other end of the
+// address or append the city. Keep every building, street and room identifier.
+function crossListingSlot(event) {
+  if (event.allDay || !event.end) return null;
+  let venue = normalizedWords(event.location)
+    .replace(/(?:^| )berkeley ca(?:lifornia)?(?: \d{5})?(?: usa)?$/, "")
+    .trim();
+  const room = venue.match(/\b(?:room|rm|suite) (\d+[a-z]?)\b/);
+  if (room) venue = venue.replace(room[0], "").replace(/ +/g, " ").trim();
+  if (
+    !venue ||
+    /^(?:online|virtual|zoom|tba|tbd|see event listing)$/.test(venue)
+  )
+    return null;
+  return [
+    Date.parse(event.start),
+    Date.parse(event.end),
+    venue,
+    room?.[1] || "",
+  ].join("|");
+}
+
+function sameTalkTitle(first, second) {
+  const [shorter, longer] =
+    first.length <= second.length ? [first, second] : [second, first];
+  const words = shorter.split(" ").length;
+  // A short series label before a distinctive full talk title is common.
+  // Extra text after the title could instead identify a separate session.
+  return (
+    shorter.length >= 38 &&
+    words >= 7 &&
+    longer.split(" ").length - words <= 6 &&
+    (longer === shorter || longer.endsWith(" " + shorter))
+  );
+}
 
 export function rankEvents(events, profile = {}, now = new Date()) {
   const interests = new Set(
@@ -97,14 +187,7 @@ export function rankEvents(events, profile = {}, now = new Date()) {
     throw new TypeError("Expected a valid reference date");
   const candidates = [];
   for (const event of events) {
-    const start = Date.parse(event.start);
-    const end = event.end ? Date.parse(event.end) : start;
-    if (
-      !Number.isFinite(start) ||
-      !Number.isFinite(end) ||
-      (event.end ? end <= moment : start < moment)
-    )
-      continue;
+    if (!isUpcoming(event, moment)) continue;
     const matchedInterests = (event.tags || []).filter((topic) =>
       interests.has(topic),
     );
@@ -144,6 +227,7 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   // Cross-listings are merged by the importer. Show only the nearest relevant
   // occurrence of recurring events so a single exhibit cannot fill an issue.
   const seen = new Set();
+  const titlesBySlot = new Map();
   const unique = candidates.filter((event) => {
     const key =
       event.title.trim().toLowerCase() +
@@ -151,6 +235,15 @@ export function rankEvents(events, profile = {}, now = new Date()) {
       (event.location || "").toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
+    const slot = crossListingSlot(event);
+    if (slot) {
+      const titles = titlesBySlot.get(slot) || [];
+      const title = normalizedWords(event.title);
+      if (titles.some((previous) => sameTalkTitle(previous, title)))
+        return false;
+      titles.push(title);
+      titlesBySlot.set(slot, titles);
+    }
     return true;
   });
   if (interests.size) return unique;

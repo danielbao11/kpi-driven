@@ -83,7 +83,7 @@ function renderEvent(event) {
   return `<li><p><strong>${title}</strong><br>${details}<br>${escape(event.reason)}<br>${calendar}</p></li>`;
 }
 
-function newEdition(events, profile, period, path) {
+function newEdition(events, profile, period, id) {
   const ranked = rankEvents(events, profile, now).slice(0, 5);
   const interests = profile.interests.join(", ") || "all campus interests";
   const summary = ranked.length
@@ -96,7 +96,7 @@ function newEdition(events, profile, period, path) {
     period,
     date: now.toUTCString(),
     title: `Your ${profile.frequency} Berkeley picks · ${editionDate.format(now)}`,
-    id: `${new URL(path, site).href}#${period}`,
+    id,
     body,
   };
 }
@@ -157,10 +157,11 @@ for (const frequency of FREQUENCIES) {
   for (const interests of topics) {
     const profile = { frequency, interests };
     const path = getDigestFeedPath(profile);
+    const id = `${new URL(path, site).href}#${period}`;
     const edition =
-      previous[path]?.period === period
+      previous[path]?.id === id
         ? previous[path]
-        : newEdition(events, profile, period, path);
+        : newEdition(events, profile, period, id);
     editions[path] = edition;
     const file = join(out, path.slice("feeds/".length));
     await mkdir(dirname(file), { recursive: true });

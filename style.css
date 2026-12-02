@@ -699,9 +699,15 @@ body:has(dialog[open]) {
   overflow: hidden;
 }
 .dialog-wrap {
+  overflow-wrap: anywhere;
   padding: 20px clamp(20px, 4vw, 34px) 30px;
 }
 .dialog-cap {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-block: 5px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1163,11 +1169,19 @@ fieldset legend {
   .brand {
     font-size: 21px;
   }
+  .hero h1 {
+    font-size: clamp(52px, 16.5vw, 57px);
+  }
   .top nav {
     gap: 0;
   }
   .top-email {
+    white-space: nowrap;
     gap: 4px;
+    padding-inline: 9px;
+  }
+  .top-email i {
+    display: none;
   }
   .record {
     gap: 8px;

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   calendarRange,
   calendarUrl,
+  isUpcoming,
   parsePreferences,
   rankEvents,
 } from "../js/engine.js";
@@ -42,6 +43,46 @@ test("requests add and remove topics, update cadence, and preserve unrelated pre
   assert.equal(unknown.frequency, "monthly");
 });
 
+test("negative delivery requests do not activate excluded topics or cadences", () => {
+  const existing = {
+    interests: ["Workshops", "Research"],
+    frequency: "monthly",
+  };
+  const requested = parsePreferences(
+    "Send weekly, not daily. Don't send me workshop events, but include research.",
+    existing,
+  );
+  assert.deepEqual(requested.interests, ["Research"]);
+  assert.equal(requested.frequency, "weekly");
+  assert.deepEqual(
+    parsePreferences("weekly, not daily for research workshops").interests,
+    ["Research", "Workshops"],
+  );
+  assert.equal(
+    parsePreferences("weekly instead of daily", existing).frequency,
+    "weekly",
+  );
+  assert.equal(
+    parsePreferences("not daily or weekly", existing).frequency,
+    "monthly",
+  );
+  assert.equal(
+    parsePreferences("no workshops, send daily", existing).frequency,
+    "daily",
+  );
+});
+
+test("an event ends at the precise exclusive end time; an unknown-duration event is current at its start", () => {
+  const ongoing = event("Sample session", morning, {
+    end: "2027-01-31T10:00:00-08:00",
+  });
+  assert.equal(isUpcoming(ongoing, "2027-01-31T09:59:59.999-08:00"), true);
+  assert.equal(isUpcoming(ongoing, ongoing.end), false);
+  const noEnd = event("Sample talk", morning);
+  assert.equal(isUpcoming(noEnd, morning), true);
+  assert.equal(isUpcoming(noEnd, Date.parse(morning) + 1), false);
+});
+
 test("ranking uses source evidence and excludes unrelated, malformed and expired occurrences", () => {
   const fields = {
     tags: ["Research"],
@@ -72,6 +113,60 @@ test("ranking uses source evidence and excludes unrelated, malformed and expired
   );
   assert.equal(ranked[1].start, "2027-01-31T11:00:00-08:00");
   assert.match(ranked[0].reason, /seminar/);
+});
+
+test("a cross-listed long talk appears once while parallel sessions, rooms, and times remain distinct", () => {
+  const title =
+    "Rowan Example | Measuring the Flow of Water Through Porous Stone";
+  const listing = {
+    end: "2027-01-31T10:00:00-08:00",
+    location: "Example Hall (123 Example Road), Room 201",
+    tags: ["Research"],
+    topicWeights: { Research: 1 },
+  };
+  const original = event(title, morning, { ...listing, id: "original" });
+  const better = event(
+    "Campus Colloquium: Rowan Example, “Measuring the Flow of Water Through Porous Stone”",
+    morning,
+    {
+      ...listing,
+      id: "cross-post",
+      location:
+        "Room 201 Example Hall, 123 Example Road, Berkeley, CA 94704, USA",
+      topicWeights: { Research: 3 },
+    },
+  );
+  const events = [
+    original,
+    better,
+    {
+      ...original,
+      id: "different-room",
+      location: "Example Hall (123 Example Road), Room 202",
+    },
+    {
+      ...original,
+      id: "different-building",
+      location: "Another Hall (124 Example Road), Room 201",
+    },
+    {
+      ...original,
+      id: "different-time",
+      title: "Evening Series: " + title,
+      start: "2027-01-31T09:15:00-08:00",
+    },
+    { ...original, id: "parallel", title: title + " Session B" },
+  ];
+  const picks = rankEvents(events, { interests: ["Research"] }, morning);
+  assert.deepEqual(picks.map((e) => e.id).sort(), [
+    "cross-post",
+    "different-building",
+    "different-room",
+    "different-time",
+    "parallel",
+  ]);
+  assert.equal(events.length, 6);
+  assert.equal(events[0].id, "original");
 });
 
 test("browsing orders by local day, then strong source evidence, then timed programs", () => {

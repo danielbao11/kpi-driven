@@ -2,6 +2,7 @@ import {
   INTERESTS,
   parsePreferences,
   rankEvents,
+  isUpcoming,
   calendarUrl,
   formatWhen,
   displayLocation,
@@ -11,7 +12,8 @@ import {
   readPreferences,
   writePreferences,
   readSavedIds,
-  writeSavedIds,
+  updateSavedId,
+  subscribeSavedIds,
 } from "./database.js";
 import { getDigestFeedUrl, getSubscriptionUrl } from "./mail.js";
 import { downloadCalendar } from "./calendar-file.js";
@@ -57,12 +59,16 @@ let mode = "all",
   navigationChanged = false;
 let loadFailed = false;
 const dateNow = () => new Date();
-$("#issue-date").textContent = fmt(dateNow(), {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
+function updateIssueDate() {
+  const date = $("#issue-date");
+  date.textContent = fmt(dateNow(), {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
+}
+updateIssueDate();
 $("#topic").insertAdjacentHTML(
   "beforeend",
   INTERESTS.map((t) => "<option>" + safe(t) + "</option>").join(""),
@@ -94,7 +100,10 @@ function setMode(next, scroll = false) {
   $("#topic").value = "";
   $("#search").value = "";
   render();
-  if (scroll) $("#listings").scrollIntoView({ block: "start" });
+  if (scroll) {
+    $("#list-title").focus({ preventScroll: true });
+    $("#listings").scrollIntoView({ block: "start" });
+  }
 }
 function empty(title, text, action = "", label = "") {
   return (
@@ -166,23 +175,44 @@ function render() {
   const topic = $("#topic").value,
     search = $("#search").value.trim().toLowerCase();
   const activeProfile = mode === "personal" ? profile : defaultProfile;
-  // Filter before de-duplicating occurrences so the saved date remains accessible.
-  const candidates =
-    mode === "saved" ? data.events.filter((e) => saved.has(e.id)) : data.events;
-  let rows = rankEvents(candidates, activeProfile, dateNow());
-  if (topic) rows = rows.filter((e) => e.tags?.includes(topic));
-  if (search)
-    rows = rows.filter((e) =>
-      [e.title, e.location, e.organizer, e.description, ...(e.tags || [])]
+  const now = dateNow();
+  const upcomingSaved = data.events.filter(
+    (event) => saved.has(event.id) && isUpcoming(event, now),
+  );
+  // Search all source records before choosing a representative for cross-listed events.
+  let candidates = mode === "saved" ? upcomingSaved : data.events;
+  if (topic) candidates = candidates.filter((e) => e.tags?.includes(topic));
+  if (search) {
+    candidates = candidates.filter((e) =>
+      [
+        e.title,
+        displayLocation(e),
+        e.location,
+        e.organizer,
+        e.description,
+        ...(e.tags || []),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(search),
     );
+  }
+  // Each explicitly saved date remains visible, including repeat performances.
+  const rows =
+    mode === "saved"
+      ? candidates.sort(
+          (a, b) =>
+            Date.parse(a.start) - Date.parse(b.start) ||
+            a.title.localeCompare(b.title),
+        )
+      : rankEvents(candidates, activeProfile, now);
   for (const button of document.querySelectorAll("[data-mode]"))
     button.setAttribute("aria-pressed", button.dataset.mode === mode);
   $("[data-action=saved]").classList.toggle("active", mode === "saved");
   $("[data-browse]").classList.toggle("active", mode !== "saved");
-  $("#saved-count").textContent = saved.size ? " (" + saved.size + ")" : "";
+  $("#saved-count").textContent = upcomingSaved.length
+    ? " (" + upcomingSaved.length + ")"
+    : "";
   $("#list-title").textContent =
     mode === "saved" ? "Saved events" : "The bulletin board";
   $("#results-summary").textContent =
@@ -198,8 +228,10 @@ function render() {
       );
     else if (mode === "saved")
       markup = empty(
-        "Keep an event here",
-        "Use the bookmark beside a listing to save it on this device.",
+        saved.size ? "No upcoming saved events" : "Keep an event here",
+        saved.size
+          ? "Saved events appear here while they’re on the campus calendar and still upcoming."
+          : "Use the bookmark beside a listing to save it on this device.",
         "browse",
         "Browse campus events",
       );
@@ -230,11 +262,23 @@ function render() {
 function show(markup) {
   content.innerHTML = markup;
   mountIcons(content);
-  if (!panel.open) panel.showModal();
+  if (!panel.open) {
+    panel.dataset.returnEvent = document.activeElement?.dataset.event || "";
+    panel.showModal();
+  }
   panel.scrollTop = 0;
   const title = $("#panel-title");
   if (title) title.focus({ preventScroll: true });
 }
+panel.addEventListener("close", () => {
+  const id = panel.dataset.returnEvent;
+  if (id && document.activeElement === document.body) {
+    const original = records.querySelector(
+      '[data-event="' + CSS.escape(id) + '"]',
+    );
+    (original || $("#list-title")).focus({ preventScroll: true });
+  }
+});
 const heading = (t) =>
   '<h2 class="dialog-title" id="panel-title" tabindex="-1">' +
   safe(t) +
@@ -283,17 +327,26 @@ function updateDraft() {
   for (const r of content.querySelectorAll("[name=frequency]"))
     r.checked = draft.frequency === r.value;
 }
-function summarizeManualChoice() {
+function applyPendingTextBeforeChoice() {
   const field = $("#request");
-  if (!field.value.trim()) return;
-  if (!parsePreferences(field.value, draft).recognized)
-    field.dataset.applied = field.value.trim();
-  $("#request-response").textContent =
-    "Selected for your " +
-    draft.frequency +
-    " edition: " +
-    profileLabel(draft) +
-    ".";
+  const text = field.value.trim();
+  if (!text || text === field.dataset.applied) return;
+  const parsed = parsePreferences(text, draft);
+  if (parsed.recognized)
+    draft = { interests: parsed.interests, frequency: parsed.frequency };
+  // The controls are authoritative after a student makes a later manual choice.
+  field.dataset.applied = text;
+}
+function summarizeManualChoice() {
+  updateDraft();
+  if ($("#request").value.trim()) {
+    $("#request-response").textContent =
+      "Your " +
+      draft.frequency +
+      " edition will cover " +
+      profileLabel(draft) +
+      ".";
+  }
 }
 function applyRequest() {
   const text = $("#request").value.trim();
@@ -319,6 +372,47 @@ function applyRequest() {
   $("#request").dataset.applied = text;
   return true;
 }
+// Calendar descriptions sometimes include a public meeting link as a long
+// unbroken line. Keep the organizer's text and make that link usable on a phone.
+function eventDescription(event) {
+  const links = new Map();
+  const linkedText = (text) =>
+    clean(text)
+      .split(/(https?:\/\/[^\s<>"“”]+)/iu)
+      .map((part) => {
+        if (!/^https?:\/\//i.test(part) || part.endsWith("…"))
+          return safe(part);
+        const address = part.replace(/[.,;!?)]+$/, "");
+        let host;
+        try {
+          host = new URL(address).hostname.toLowerCase();
+        } catch {
+          return safe(part);
+        }
+        let label;
+        if (host === "zoom.us" || host.endsWith(".zoom.us"))
+          label = "Open Zoom meeting";
+        else if (host === "meet.google.com") label = "Open Google Meet";
+        else if (host === "teams.microsoft.com") label = "Open Teams meeting";
+        else return safe(part);
+        const link =
+          '<a href="' +
+          url(address) +
+          '" target="_blank" rel="noopener">' +
+          label +
+          "</a>";
+        links.set(address, link);
+        return link + safe(part.slice(address.length));
+      })
+      .join("");
+  const description = linkedText(event.description);
+  const mentioned = new Set(links.keys());
+  linkedText(event.location);
+  const venueLinks = [...links]
+    .filter(([address]) => !mentioned.has(address))
+    .map(([, link]) => link);
+  return [description, ...venueLinks].filter(Boolean).join(" ");
+}
 function detail(id) {
   const e = data.events.find((item) => item.id === id);
   if (!e) return;
@@ -339,7 +433,7 @@ function detail(id) {
       safe(clean(e.organizer || e.source)) +
       "</li></ul>" +
       '<p class="event-desc">' +
-      safe(clean(e.description)) +
+      eventDescription(e) +
       "</p>" +
       (match && profile.interests.length
         ? '<p class="reason">' + safe(match.reason) + "</p>"
@@ -491,6 +585,12 @@ const actions = {
   },
 };
 document.addEventListener("click", async (event) => {
+  if (event.target.matches('input[name="frequency"]') && draft) {
+    applyPendingTextBeforeChoice();
+    draft.frequency = event.target.value;
+    summarizeManualChoice();
+    return;
+  }
   const b = event.target.closest("button,a");
   if (!b) return;
   if (b.hasAttribute("data-action")) {
@@ -519,20 +619,22 @@ document.addEventListener("click", async (event) => {
     return;
   }
   if (b.dataset.interest) {
-    const t = b.dataset.interest;
-    draft.interests = draft.interests.includes(t)
-      ? draft.interests.filter((i) => i !== t)
-      : [...draft.interests, t];
-    updateDraft();
+    const topic = b.dataset.interest;
+    const selected = b.getAttribute("aria-pressed") !== "true";
+    applyPendingTextBeforeChoice();
+    const topics = new Set(draft.interests);
+    if (selected) topics.add(topic);
+    else topics.delete(topic);
+    draft.interests = INTERESTS.filter((t) => topics.has(t));
     summarizeManualChoice();
     return;
   }
   if (b.dataset.save) {
-    const id = b.dataset.save,
-      add = !saved.has(id);
-    if (add) saved.add(id);
-    else saved.delete(id);
-    const persisted = await writeSavedIds([...saved]);
+    const id = b.dataset.save;
+    const add = b.getAttribute("aria-pressed") !== "true";
+    b.disabled = true;
+    const { ids, persisted } = await updateSavedId(id, add);
+    saved = new Set(ids);
     render();
     const replacement = [...records.querySelectorAll("[data-save]")].find(
       (el) => el.dataset.save === id,
@@ -540,7 +642,7 @@ document.addEventListener("click", async (event) => {
     (
       replacement ||
       records.querySelector("[data-save]") ||
-      $("[data-action=saved]")
+      $("#list-title")
     ).focus({ preventScroll: true });
     signal(
       (add ? "Event saved" : "Event removed from saved") +
@@ -551,6 +653,7 @@ document.addEventListener("click", async (event) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.name === "frequency" && draft) {
+    applyPendingTextBeforeChoice();
     draft.frequency = e.target.value;
     summarizeManualChoice();
   }
@@ -618,6 +721,45 @@ async function restoreSettings() {
 }
 
 const settingsReady = restoreSettings();
+function refreshVisibleRows() {
+  const focusId =
+    document.activeElement?.dataset.save ||
+    document.activeElement?.dataset.event;
+  const attr = document.activeElement?.hasAttribute("data-save")
+    ? "data-save"
+    : "data-event";
+  render();
+  if (focusId) {
+    const next = records.querySelector(
+      "[" + attr + '="' + CSS.escape(focusId) + '"]',
+    );
+    (next || $("#list-title")).focus({ preventScroll: true });
+  }
+}
+subscribeSavedIds((ids) => {
+  saved = new Set(ids);
+  refreshVisibleRows();
+});
+
+let clockTimer;
+function refreshClock() {
+  clearTimeout(clockTimer);
+  if (document.hidden || !ready) return;
+  updateIssueDate();
+  refreshVisibleRows();
+  // Re-evaluate approaching end times and update the masthead across Pacific midnight.
+  const now = Date.now();
+  const hour = 60 * 60 * 1000;
+  let next = now + hour - (now % hour);
+  for (const event of data.events) {
+    const expires = event.end
+      ? Date.parse(event.end)
+      : Date.parse(event.start) + 1;
+    if (expires > now && expires < next) next = expires;
+  }
+  clockTimer = setTimeout(refreshClock, Math.max(1, next - now));
+}
+document.addEventListener("visibilitychange", refreshClock);
 async function initialize() {
   loadFailed = false;
   if (panel.open && $("#pending-preview")) preview();
@@ -630,7 +772,8 @@ async function initialize() {
       (data.cached ? "Showing saved listings from " : "Listings checked ") +
       fmt(data.updatedAt, { month: "short", day: "numeric", year: "numeric" }) +
       ". All times Pacific.";
-    render();
+    if (document.hidden) render();
+    else refreshClock();
     if (panel.open && $("#pending-preview")) preview();
   } catch {
     loadFailed = true;
