@@ -579,6 +579,11 @@ button:hover {
   width: 14px;
   height: 14px;
 }
+.row-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .row-save {
   display: grid;
   place-items: center;

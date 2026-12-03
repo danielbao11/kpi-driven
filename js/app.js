@@ -163,7 +163,7 @@ function eventRow(e, note = "") {
     "</span></div>" +
     (ctx ? '<p class="reason">' + safe(e.reason) + "</p>" : "") +
     "</div>" +
-    '<button type="button" class="row-save" aria-label="' +
+    '<div class="row-actions"><button type="button" class="row-save" aria-label="' +
     (marked ? "Unsave " : "Save ") +
     safe(clean(e.title)) +
     '" data-save="' +
@@ -174,7 +174,13 @@ function eventRow(e, note = "") {
     (marked ? "Remove from saved" : "Save event") +
     '">' +
     glyph("bookmark") +
-    "</button></article>"
+    '</button><a class="row-save row-cal" href="' +
+    url(calendarUrl(e)) +
+    '" target="_blank" rel="noopener" aria-label="Add ' +
+    safe(clean(e.title)) +
+    ' to Google Calendar" title="Add to Google Calendar">' +
+    glyph("calendar") +
+    "</a></div></article>"
   );
 }
 // Exhibits are published as one all-day record per day. Gather them in a
