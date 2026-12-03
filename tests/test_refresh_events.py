@@ -58,10 +58,16 @@ class ConvertTests(unittest.TestCase):
         self.assertEqual(event["url"], "https://events.berkeley.edu/live/events/101")
 
     def test_markup_is_stripped_and_long_text_excerpted(self):
-        event = convert(row(summary="<b>Hello</b>&amp; welcome " + "word " * 100))
+        event = convert(row(summary="<b>Hello</b>&amp; welcome " + "word " * 200))
         self.assertTrue(event["description"].startswith("Hello& welcome"))
-        self.assertLessEqual(len(event["description"]), 270)
+        self.assertLessEqual(len(event["description"]), 600)
         self.assertTrue(event["description"].endswith("…"))
+
+    def test_long_descriptions_end_at_a_full_sentence(self):
+        sentence = "This sentence describes the event in useful detail. "
+        event = convert(row(summary=sentence * 20))
+        self.assertTrue(event["description"].endswith("detail."))
+        self.assertLessEqual(len(event["description"]), 600)
 
     def test_line_breaks_become_sentence_breaks_in_descriptions(self):
         event = convert(row(summary="<p>RSVP to get the Zoom link</p><p>This workshop covers AI.</p>"))

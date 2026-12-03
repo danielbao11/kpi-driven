@@ -75,9 +75,15 @@ def plain(value, sentences=False):
     return result
 
 
-def excerpt(text, limit=270):
+def excerpt(text, limit=600):
+    """Keep enough of a description for a two-sentence email summary and the
+    details panel. Prefer ending at a full sentence over cutting one off."""
     if len(text) <= limit:
         return text
+    head = text[:limit]
+    sentence_end = max(head.rfind(". "), head.rfind("! "), head.rfind("? "))
+    if sentence_end >= limit // 2:
+        return head[:sentence_end + 1]
     return text[:limit - 1].rsplit(" ", 1)[0].rstrip(" .,;:-") + "…"
 
 
