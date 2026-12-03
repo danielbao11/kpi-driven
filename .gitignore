@@ -1,3 +1,10 @@
 _site/
 .DS_Store
 __pycache__/
+.env
+.env.*
+!.env.example
+.venv/
+*.pem
+*.key
+database/backups/

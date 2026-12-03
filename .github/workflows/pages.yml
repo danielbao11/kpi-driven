@@ -12,6 +12,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    # Only reviewed main-branch code receives secrets or prepares a deployment.
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -21,6 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned PostgreSQL driver
+        run: python -m pip install --disable-pip-version-check -r database/requirements.txt
       - name: Verify recommendations, calendar dates, and email schedules
         run: npm test
       - name: Prepare the public site
@@ -31,21 +38,21 @@ jobs:
           cp -R index.html style.css manifest.webmanifest sw.js assets js data _site/
           # Link previews need the deployed address.
           sed -i "s#https://danielbao11.github.io/kpi-driven/#${SITE_BASE%/}/#g" _site/index.html
-      - name: Update Berkeley calendar
+      - name: Update Berkeley calendar with validated recovery
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_url }}
-        run: |
-          if ! python3 scripts/refresh_events.py --output _site/data/events.json; then
-            echo "::warning::Campus calendar unavailable. Recovering the latest published snapshot."
-            if curl -fsSL --retry 2 --max-time 30 "${SITE_BASE%/}/data/events.json" -o /tmp/published-events.json; then
-              python3 -c "import json; data=json.load(open('/tmp/published-events.json')); assert data['events'] and data['updatedAt']"
-              cp /tmp/published-events.json _site/data/events.json
-            fi
-          fi
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          # Deliberately off until the first live upstream write is approved.
+          ALLOW_DATABASE_REFRESH: ${{ vars.BULLETIN_DATABASE_REFRESH_ENABLED == 'true' && '1' || '0' }}
+        run: python -m database.publish --site-base "$SITE_BASE" --output _site/data/events.json
       - name: Publish personalized email editions
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_url }}
         run: node scripts/mail-feeds.mjs --base "${SITE_BASE%/}/" --data _site/data/events.json --out _site/feeds --reuse-published
+      - name: Validate public artifact and reject credentials
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python -m database.audit_artifact --site _site
       - uses: actions/upload-pages-artifact@v4
         with:
           retention-days: 1
