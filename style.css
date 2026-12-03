@@ -27,6 +27,9 @@
   font-display: swap;
 }
 :root {
+  --food: #8a3d12;
+  --food-bg: #f8eadb;
+  --food-line: #e7cdb2;
   --paper: #fbfaf5;
   --ink: #172e28;
   --green: #144c3b;
@@ -582,6 +585,47 @@ button:hover {
 .record-meta i svg {
   width: 14px;
   height: 14px;
+}
+.record-meta .food-badge {
+  color: var(--food);
+  background: var(--food-bg);
+  border-radius: 999px;
+  padding: 1px 9px 1px 7px;
+  font-weight: 600;
+}
+.food-line {
+  color: var(--food);
+  font-weight: 600;
+}
+.food-callout {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--food);
+  background: var(--food-bg);
+  border: 1px solid var(--food-line);
+  border-radius: 6px;
+}
+.food-callout svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+.food-callout span:first-of-type {
+  flex: 1;
+}
+.food-go {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.food-callout:hover {
+  border-color: var(--food);
 }
 .row-actions {
   display: flex;

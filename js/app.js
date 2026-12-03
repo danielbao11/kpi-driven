@@ -128,7 +128,14 @@ function empty(title, text, action = "", label = "") {
     "</div>"
   );
 }
+// The importer records the exact wording, such as "Lunch provided".
+function foodNote(e) {
+  if (!e.tags?.includes("Free food")) return "";
+  const said = String(e.topicEvidence?.["Free food"] || "").trim();
+  return said ? cap(said.toLowerCase()) : "Free food";
+}
 function eventRow(e, note = "") {
+  const food = foodNote(e);
   const marked = saved.has(e.id),
     ctx = mode === "personal" && profile.interests.length;
   const strongestTopic = [...(e.tags || [])].sort(
@@ -161,7 +168,11 @@ function eventRow(e, note = "") {
     "</span><span>" +
     glyph("pin") +
     safe(clean(displayLocation(e))) +
-    "</span></div>" +
+    "</span>" +
+    (food
+      ? '<span class="food-badge">' + glyph("food") + safe(food) + "</span>"
+      : "") +
+    "</div>" +
     (ctx ? '<p class="reason">' + safe(e.reason) + "</p>" : "") +
     "</div>" +
     '<div class="row-actions"><button type="button" class="row-save" aria-label="' +
@@ -345,6 +356,7 @@ function render() {
     " upcoming " +
     (listed.length === 1 ? "event" : "events") +
     (ongoing.length ? " and " + ongoing.length + " ongoing" : "");
+  const fed = topic ? 0 : listed.filter((e) => foodNote(e)).length;
   let markup = withDayHeadings(
     listed.slice(0, limit),
     now,
@@ -368,6 +380,15 @@ function render() {
       "</details>";
     markup = strip + markup;
   }
+  if (fed)
+    markup =
+      '<button type="button" class="food-callout" data-food>' +
+      glyph("food") +
+      "<span>Free food at <b>" +
+      fed +
+      (fed === 1 ? " upcoming event" : " upcoming events") +
+      "</b></span><span class=\"food-go\">Show</span></button>" +
+      markup;
   if (!rows.length) {
     if (search || topic || when)
       markup = empty(
@@ -593,7 +614,11 @@ function detail(id) {
       "</li><li>" +
       glyph("library") +
       safe(clean(e.organizer || e.source)) +
-      "</li></ul>" +
+      "</li>" +
+      (foodNote(e)
+        ? '<li class="food-line">' + glyph("food") + safe(foodNote(e)) + "</li>"
+        : "") +
+      "</ul>" +
       '<p class="event-desc">' +
       eventDescription(e) +
       "</p>" +
@@ -799,6 +824,13 @@ document.addEventListener("click", async (event) => {
   if (b.hasAttribute("data-browse") || b.hasAttribute("data-home")) {
     setMode("all");
     if (b.hasAttribute("data-home")) window.scrollTo({ top: 0 });
+    return;
+  }
+  if (b.hasAttribute("data-food")) {
+    $("#topic").value = "Free food";
+    limit = 7;
+    render();
+    $("#list-title").focus({ preventScroll: true });
     return;
   }
   if (b.dataset.mode) {
