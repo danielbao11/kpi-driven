@@ -24,9 +24,13 @@ jobs:
       - name: Verify recommendations, calendar dates, and email schedules
         run: npm test
       - name: Prepare the public site
+        env:
+          SITE_BASE: ${{ steps.pages.outputs.base_url }}
         run: |
           mkdir -p _site
           cp -R index.html style.css assets js data _site/
+          # Link previews need the deployed address.
+          sed -i "s#https://danielbao11.github.io/kpi-driven/#${SITE_BASE%/}/#g" _site/index.html
       - name: Update Berkeley calendar
         env:
           SITE_BASE: ${{ steps.pages.outputs.base_url }}
