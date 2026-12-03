@@ -342,3 +342,54 @@ test("an all-topics edition features distinct programs over repeating schedules"
     ["Panel on careers", "Keynote lecture"],
   );
 });
+
+test("brief descriptions keep one or two readable sentences", async () => {
+  const { briefDescription } = await import("../js/engine.js");
+  const brief = (description, title = "Campus talk") =>
+    briefDescription({ title, description });
+  assert.equal(
+    brief("RSVP to get the Zoom link. This workshop explains how AI tools affect research. You will practice with real examples. Snacks after."),
+    "This workshop explains how AI tools affect research. You will practice with real examples.",
+  );
+  assert.equal(brief("Abstract:"), "");
+  assert.equal(brief(""), "");
+  assert.equal(
+    brief("Book Talk: An Anticolonial Development", "Book Talk: An Anticolonial Development"),
+    "",
+  );
+  assert.equal(
+    brief("We encourage you to join in person, but you can join via zoom: https://berkeley.zoom.us/j/1. The talk covers groundwater recharge in California."),
+    "The talk covers groundwater recharge in California.",
+  );
+  assert.equal(brief("Speaker: Ada Lovelace, UCL For a configuration of \\(\\ell\\) lines we assign signs."), "");
+  const long = brief("Students and staff are invited to " + "a very long description of the program ".repeat(10) + "end.");
+  assert.ok(long.length <= 220 && long.endsWith("…"));
+  assert.equal(
+    brief("Abstract: Fluorine NMR is a versatile tool for studying proteins in living cells."),
+    "Fluorine NMR is a versatile tool for studying proteins in living cells.",
+  );
+});
+
+test("brief descriptions skip a restated speaker line and title", async () => {
+  const { briefDescription } = await import("../js/engine.js");
+  assert.equal(
+    briefDescription({
+      title: "IPSR Colloquium: Nicole Holliday, “AI as Language Police: Linguistic Surveillance and the Problem of Idealized Speech”",
+      description:
+        "Nicole Holliday Associate Professor of Linguistics AI as Language Police: Linguistic Surveillance and the Problem of Idealized Speech Linguists take it as axiomatic that speakers vary. This talk asks why.",
+    }),
+    "Linguists take it as axiomatic that speakers vary.",
+  );
+});
+
+test("a title that opens the description's sentence is kept", async () => {
+  const { briefDescription } = await import("../js/engine.js");
+  assert.equal(
+    briefDescription({
+      title: "Exhibit | Time Capsules: Exploring the Permanent Collection",
+      description:
+        "In celebrating 15 years, Exploring the Permanent Collection revisits ten earlier exhibitions.",
+    }),
+    "In celebrating 15 years, Exploring the Permanent Collection revisits ten earlier exhibitions.",
+  );
+});

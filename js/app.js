@@ -3,6 +3,7 @@ import {
   parsePreferences,
   rankEvents,
   pickEdition,
+  briefDescription,
   isUpcoming,
   calendarUrl,
   formatWhen,
@@ -744,6 +745,7 @@ function preview() {
                 day: "numeric",
               });
               const food = foodNote(e);
+              const about = briefDescription(e);
               return (
                 (i && day === fmt(rows[i - 1].start, { weekday: "long", month: "short", day: "numeric" })
                   ? ""
@@ -757,6 +759,7 @@ function preview() {
                 " · " +
                 safe(clean(displayLocation(e))) +
                 "</p>" +
+                (about ? '<p class="mail-desc">' + safe(clean(about)) + "</p>" : "") +
                 (food ? '<p class="mail-food">🍴 ' + safe(food) + "</p>" : "") +
                 "</div>"
               );

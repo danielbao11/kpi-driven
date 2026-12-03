@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
 import {
   areCrossListed,
+  briefDescription,
   calendarRange,
   calendarUrl,
   formatWhen,
@@ -79,6 +80,7 @@ const css = {
   name: "margin:0;font-size:17px;font-weight:600;line-height:1.35;",
   link: "color:#144c3b;text-decoration:none;",
   meta: "margin:6px 0 0;font-size:14px;color:#52635b;",
+  about: "margin:8px 0 0;font-size:14px;line-height:1.5;color:#2f4339;",
   food: "margin:8px 0 0;font-size:13px;font-weight:600;color:#8a3d12;",
   actions: "margin:10px 0 0;font-size:14px;",
   action: "color:#144c3b;font-weight:600;",
@@ -103,6 +105,7 @@ function renderEvent(event) {
     .map(escape)
     .join(" · ");
   const food = foodLine(event);
+  const about = briefDescription(event);
   const calendar = `<a href="${escape(calendarUrl(event))}" style="${css.action}">Add to Google Calendar</a>`;
   const listing = source
     ? ` · <a href="${escape(source)}" style="${css.action}">Event details</a>`
@@ -110,6 +113,7 @@ function renderEvent(event) {
   return (
     `<li style="${css.item}"><p style="${css.name}">${title}</p>` +
     `<p style="${css.meta}">${details}</p>` +
+    (about ? `<p style="${css.about}">${escape(about)}</p>` : "") +
     (food ? `<p style="${css.food}">${escape(food)}</p>` : "") +
     `<p style="${css.actions}">${calendar}${listing}</p></li>`
   );

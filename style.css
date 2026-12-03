@@ -792,6 +792,11 @@ fieldset legend {
 .mail-item:has(+ .mail-day) {
   border-bottom: 0;
 }
+.mail-item .mail-desc {
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
 .mail-item .mail-food {
   color: var(--food);
   font-weight: 600;

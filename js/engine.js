@@ -280,6 +280,63 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   );
 }
 
+// A one or two sentence summary for emails and previews. Campus descriptions
+// often open with a label, logistics or the title again, and some contain
+// math markup or meeting links, so those sentences are skipped. Returns ""
+// when nothing readable is left.
+const logistics =
+  /^(?:rsvp|register|registration|please|click|zoom|link|doors open|light refreshments|refreshments|lunch|parking|this event (?:is|will be) (?:free|hybrid|virtual|in person)|we encourage you to join|join (?:us )?(?:in person|remotely|online|via|on zoom))\b/i;
+const label =
+  /^(?:abstract|speakers?|presenters?|description|summary|overview|about|title|bio|host(?:ed by)?|moderator)\s*:\s*/i;
+export function briefDescription(event, limit = 220) {
+  const title = normalizedWords(event.title);
+  let text = String(event.description || "")
+    .replace(/https?:\/\/\S*[^\s.,;:!?)]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  // Skip a speaker line and restated title at the start, as in
+  // "Jane Doe, Professor … Talk Title Linguists take it as axiomatic …".
+  const lower = text.toLowerCase();
+  let skip = 0;
+  for (const fragment of String(event.title || "").split(/[:|“”"]/)) {
+    const piece = fragment.trim().toLowerCase();
+    if (piece.length < 20) continue;
+    const at = lower.indexOf(piece);
+    if (at >= 0 && at < 250) skip = Math.max(skip, at + piece.length);
+  }
+  if (skip) {
+    const rest = text.slice(skip).replace(/^[\s.,;:”"’)–-]+/, "");
+    // Only when a new sentence follows. "Time Capsules revisits…" keeps
+    // the title, since it is the subject of the sentence.
+    if (rest.length >= 40 && /^["“(]?[A-Z]/.test(rest)) text = rest;
+  }
+  if (!text) return "";
+  const sentences = text
+    .split(/(?<=[.!?])\s+(?=["“(]?[A-Z0-9])/)
+    .map((sentence) => sentence.trim())
+    .filter((sentence) => {
+      if (/^(?:speakers?|presenters?)\s*:/i.test(sentence)) return false;
+      const body = sentence.replace(label, "");
+      const words = normalizedWords(body);
+      return (
+        words.length >= 20 &&
+        words.split(" ").length >= 5 &&
+        !logistics.test(body) &&
+        !/\\[([]|\$\$|zoom\.us|passcode|meeting id/i.test(body) &&
+        !(title && (words === title || title.startsWith(words) || words.startsWith(title)))
+      );
+    })
+    .map((sentence) => sentence.replace(label, ""));
+  if (!sentences.length) return "";
+  let brief = sentences[0];
+  if (brief.length > limit) {
+    brief = brief.slice(0, limit - 1).replace(/\s+\S*$/, "").replace(/[\s,;:–-]+$/, "") + "…";
+  } else if (sentences[1] && brief.length + 1 + sentences[1].length <= limit) {
+    brief += " " + sentences[1];
+  }
+  return brief;
+}
+
 // Without chosen topics, an edition features the period's most distinctive
 // programs: listings whose title or official category names a topic, never
 // exhibits or facility hours that repeat across many days.
