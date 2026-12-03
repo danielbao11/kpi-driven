@@ -103,9 +103,9 @@ test("archived cross-listings lose only the later verified row", async (t) => {
   const history = await readArchive();
   const originals = structuredClone(history.editions);
   const researchRow =
-    originals["feeds/daily/research.xml"].body.match(/<li>.*?<\/li>/)[0];
+    originals["feeds/daily/research.xml"].body.match(/<li[^>]*>.*?<\/li>/)[0];
   const careersRow =
-    originals["feeds/daily/careers.xml"].body.match(/<li>.*?<\/li>/)[0];
+    originals["feeds/daily/careers.xml"].body.match(/<li[^>]*>.*?<\/li>/)[0];
   assert.ok(careersRow.includes(second.url));
   const cases = [
     ["daily", "research", researchRow, careersRow, true],
@@ -144,7 +144,7 @@ test("archived cross-listings lose only the later verified row", async (t) => {
     const key = `feeds/${frequency}/${topic}.xml`;
     const template = originals[key].body;
     const inject = (rows) =>
-      template.replace(/<ol>.*?<\/ol>/, "<ol>" + rows + "</ol>");
+      template.replace(/(<ol[^>]*>).*?<\/ol>/, (_, open) => open + rows + "</ol>");
     history.editions[key].body = inject(keep + next);
     expected[key].body = inject(verified ? keep : keep + next);
   }

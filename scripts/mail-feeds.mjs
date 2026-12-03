@@ -32,12 +32,6 @@ const localDate = new Intl.DateTimeFormat("en-CA", {
   month: "2-digit",
   day: "2-digit",
 });
-const editionDate = new Intl.DateTimeFormat("en-US", {
-  timeZone: pacific,
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
 
 const entities = {
   "&": "&amp;",
@@ -72,17 +66,115 @@ function safeLink(href) {
   }
 }
 
+// Email clients ignore stylesheets, so every element carries inline styles.
+// The palette matches the light theme of the board.
+const css = {
+  wrap: "max-width:600px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#172e28;line-height:1.5;",
+  kicker: "margin:0;font-family:Menlo,Consolas,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#a94327;",
+  title: "margin:6px 0 4px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:30px;line-height:1.15;color:#172e28;",
+  muted: "margin:0;font-size:14px;color:#52635b;",
+  day: "margin:28px 0 0;padding-bottom:6px;border-bottom:1px solid #c9d0c2;font-family:Menlo,Consolas,monospace;font-size:12px;font-weight:normal;letter-spacing:0.1em;text-transform:uppercase;color:#a94327;",
+  list: "list-style:none;margin:0;padding:0;",
+  item: "margin:0;padding:16px 0;border-bottom:1px solid #e3e7dc;",
+  name: "margin:0;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.25;",
+  link: "color:#144c3b;text-decoration:none;",
+  meta: "margin:6px 0 0;font-size:14px;color:#52635b;",
+  food: "margin:8px 0 0;font-size:13px;font-weight:600;color:#8a3d12;",
+  why: "margin:6px 0 0;font-size:13px;color:#144c3b;",
+  actions: "margin:10px 0 0;font-size:14px;",
+  action: "color:#144c3b;font-weight:600;",
+  footer: "margin:28px 0 0;padding-top:16px;border-top:3px double #9da99d;font-size:14px;",
+};
+
+function whyLine(event) {
+  const reason = String(event.reason || "");
+  const mentions = reason.match(/^The event listing mentions (.+)\.$/);
+  return mentions ? "Mentions " + mentions[1] : reason;
+}
+
+function foodLine(event) {
+  if (!event.tags?.includes("Free food")) return "";
+  const said = String(event.topicEvidence?.["Free food"] || "Free food").trim();
+  return "🍴 " + said[0].toUpperCase() + said.slice(1).toLowerCase();
+}
+
+// One self-contained <li> per event. publishedRow below must keep matching it
+// so issued editions can still be corrected.
 function renderEvent(event) {
   const source = safeLink(event.url) || safeLink(event.sourceUrl);
   const title = source
-    ? `<a href="${escape(source)}">${escape(event.title)}</a>`
+    ? `<a href="${escape(source)}" style="${css.link}">${escape(event.title)}</a>`
     : escape(event.title);
   const details = [formatWhen(event), displayLocation(event), event.organizer]
     .filter(Boolean)
     .map(escape)
     .join(" · ");
-  const calendar = `<a href="${escape(calendarUrl(event))}">Add to Google Calendar</a>`;
-  return `<li><p><strong>${title}</strong><br>${details}<br>${escape(event.reason)}<br>${calendar}</p></li>`;
+  const food = foodLine(event);
+  const calendar = `<a href="${escape(calendarUrl(event))}" style="${css.action}">Add to Google Calendar</a>`;
+  const listing = source
+    ? ` · <a href="${escape(source)}" style="${css.action}">Event details</a>`
+    : "";
+  return (
+    `<li style="${css.item}"><p style="${css.name}">${title}</p>` +
+    `<p style="${css.meta}">${details}</p>` +
+    (food ? `<p style="${css.food}">${escape(food)}</p>` : "") +
+    `<p style="${css.why}">${escape(whyLine(event))}</p>` +
+    `<p style="${css.actions}">${calendar}${listing}</p></li>`
+  );
+}
+
+const dayLabel = new Intl.DateTimeFormat("en-US", {
+  timeZone: pacific,
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+});
+function renderDays(events) {
+  const groups = [];
+  for (const event of events) {
+    const key = localDate.format(new Date(event.start));
+    if (groups.at(-1)?.key !== key) groups.push({ key, events: [] });
+    groups.at(-1).events.push(event);
+  }
+  return groups
+    .map(
+      ({ events: day }) =>
+        `<h2 style="${css.day}">${escape(dayLabel.format(new Date(day[0].start)))}</h2>` +
+        `<ol style="${css.list}">${day.map(renderEvent).join("")}</ol>`,
+    )
+    .join("");
+}
+
+const shortDate = new Intl.DateTimeFormat("en-US", {
+  timeZone: pacific,
+  month: "short",
+  day: "numeric",
+});
+const monthName = new Intl.DateTimeFormat("en-US", {
+  timeZone: "UTC",
+  month: "long",
+});
+function periodLabel(frequency, period) {
+  if (frequency === "daily")
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    }).format(new Date(period + "T12:00:00Z"));
+  if (frequency === "monthly")
+    return monthName.format(new Date(period + "-15T12:00:00Z"));
+  return "Week of " + shortDate.format(new Date(period + "T20:00:00Z"));
+}
+
+function subjectLine(frequency, period, picks) {
+  const when = periodLabel(frequency, period);
+  if (!picks.length) return `${when}: no new Berkeley picks`;
+  const first = picks[0].title;
+  const lead = first.length > 60 ? first.slice(0, 57).trimEnd() + "…" : first;
+  return picks.length === 1
+    ? `${when}: ${lead}`
+    : `${when}: ${lead} + ${picks.length - 1} more`;
 }
 
 function officialListingsByUrl(events) {
@@ -97,16 +189,17 @@ function officialListingsByUrl(events) {
   return listings;
 }
 
-// Match only the linked list item emitted by renderEvent. The calendar link
-// records the original year, start, end and room even when the source changes.
-const publishedRow =
-  /<li><p><strong><a href="([^"<]+)">([^<]*)<\/a><\/strong><br>([^<]*)<br>[^<]*<br><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)">Add to Google Calendar<\/a><\/p><\/li>/g;
+// Match only the linked list items emitted by renderEvent, in the current
+// styled layout and the earlier plain one. The calendar link records the
+// original year, start, end and room even when the source changes.
+const publishedRows = [
+  /<li><p><strong><a href="([^"<]+)">([^<]*)<\/a><\/strong><br>([^<]*)<br>[^<]*<br><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)">Add to Google Calendar<\/a><\/p><\/li>/g,
+  /<li style="[^"<]*"><p style="[^"<]*"><a href="([^"<]+)" style="[^"<]*">([^<]*)<\/a><\/p><p style="[^"<]*">([^<]*)<\/p>(?:<p style="[^"<]*">[^<]*<\/p>){1,2}<p style="[^"<]*"><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)" style="[^"<]*">Add to Google Calendar<\/a>(?: · <a href="[^"<]+" style="[^"<]*">Event details<\/a>)?<\/p><\/li>/g,
+];
 
 function removeArchivedCrossListings(edition, listings) {
   const kept = [];
-  const body = edition.body.replace(
-    publishedRow,
-    (row, href, title, detail, query) => {
+  const check = (row, href, title, detail, query) => {
       const event = listings.get(href);
       if (!event || escape(event.title) !== title || event.allDay) return row;
       if (!(Date.parse(event.end) > Date.parse(event.start))) return row;
@@ -122,24 +215,38 @@ function removeArchivedCrossListings(edition, listings) {
         return "";
       kept.push(event);
       return row;
-    },
-  );
+  };
+  let body = edition.body;
+  for (const pattern of publishedRows) body = body.replace(pattern, check);
+  // A day whose only row was removed loses its heading too.
+  body = body.replace(/<h2 style="[^"<]*">[^<]*<\/h2><ol style="[^"<]*"><\/ol>/g, "");
   return body === edition.body ? edition : { ...edition, body };
 }
 
 function newEdition(events, profile, period, id) {
-  const ranked = pickEdition(events, profile, now);
-  const interests = profile.interests.join(", ") || "all campus interests";
-  const summary = ranked.length
-    ? `<ol>${ranked.map(renderEvent).join("")}</ol>`
-    : "<p>No upcoming matches appeared in our latest campus listings. Check the board for other opportunities.</p>";
+  const picks = pickEdition(events, profile, now);
+  const edition = { daily: "Daily", weekly: "Weekly", monthly: "Monthly" }[
+    profile.frequency
+  ];
+  const topics = profile.interests.join(" · ") || "All campus topics";
+  const settings = new URL("#preferences", site).href;
+  const summary = picks.length
+    ? renderDays(picks)
+    : `<p style="${css.meta}">No new matches turned up in the latest campus listings. The board has everything else happening on campus.</p>`;
   const body =
-    `<p>Your ${profile.frequency} Berkeley picks for ${escape(interests)}.</p>${summary}` +
-    `<p><a href="${escape(site.href)}">Explore the campus board</a></p>`;
+    `<div style="${css.wrap}">` +
+    `<p style="${css.kicker}">Berkeley Bulletin · ${edition} edition</p>` +
+    `<h1 style="${css.title}">${escape(periodLabel(profile.frequency, period))}</h1>` +
+    `<p style="${css.muted}">${escape(topics)}</p>` +
+    summary +
+    `<p style="${css.footer}"><a href="${escape(site.href)}" style="${css.action}">Open the board</a> · ` +
+    `<a href="${escape(settings)}" style="${css.action}">Change topics or frequency</a></p>` +
+    `<p style="${css.muted}">Listings come from the UC Berkeley Events calendar. Check each event’s official page for changes. Use the unsubscribe link in this email to stop receiving it.</p>` +
+    `</div>`;
   return {
     period,
     date: now.toUTCString(),
-    title: `Your ${profile.frequency} Berkeley picks · ${editionDate.format(now)}`,
+    title: subjectLine(profile.frequency, period, picks),
     id,
     body,
   };

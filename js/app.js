@@ -643,6 +643,12 @@ function detail(id) {
 }
 // A shared link such as /#event=<id> opens that event once listings load.
 function openFromLink() {
+  // The email footer links to #preferences.
+  if (location.hash === "#preferences") {
+    history.replaceState(null, "", location.pathname + location.search);
+    settingsReady.then(editPreferences);
+    return;
+  }
   const match = location.hash.match(/^#event=(.+)$/);
   if (!match || !ready) return;
   let id;
