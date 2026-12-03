@@ -3,17 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content="#fbfaf5"
-      media="(prefers-color-scheme: light)"
-    />
-    <meta
-      name="theme-color"
-      content="#111916"
-      media="(prefers-color-scheme: dark)"
-    />
+    <meta name="theme-color" content="#fbfaf5" />
+    <script>
+      // Dark mode is opt-in. Apply a saved choice before the first paint.
+      try {
+        if (localStorage.getItem("berkeley-bulletin:theme") === "dark")
+          document.documentElement.dataset.theme = "dark";
+      } catch {}
+    </script>
     <meta
       name="description"
       content="Find Berkeley talks, workshops and campus events, and build a personal email edition."
@@ -39,11 +36,21 @@
         >
         <nav aria-label="Main navigation">
           <a class="nav-item active" href="#listings" data-browse>Bulletin</a>
+          <button
+            type="button"
+            class="nav-item theme-toggle"
+            data-action="theme"
+            aria-pressed="false"
+            aria-label="Dark mode"
+            title="Dark mode"
+          >
+            <i data-icon="moon"></i>
+          </button>
           <button type="button" class="nav-item" data-action="saved">
             <i data-icon="bookmark"></i>Saved<span id="saved-count"></span>
           </button>
           <button type="button" class="top-email" data-action="subscribe">
-            <i data-icon="mail"></i><span>Email edition</span>
+            <i data-icon="mail"></i><span>Email<span class="wide"> edition</span></span>
           </button>
         </nav>
       </div>

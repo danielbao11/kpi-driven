@@ -1202,6 +1202,13 @@ fieldset legend {
   .top-email {
     padding: 7px 9px;
     min-height: 38px;
+    white-space: nowrap;
+  }
+  .top-email i {
+    display: none;
+  }
+  .theme-toggle {
+    width: 32px;
   }
   .nav-item[data-action="saved"] {
     font-size: 0;
@@ -1408,13 +1415,22 @@ fieldset legend {
   height: 15px;
   display: block;
 }
+@media (max-width: 380px) {
+  .top-email .wide {
+    display: none;
+  }
+}
+@media (max-width: 340px) {
+  .brand {
+    font-size: 21px;
+  }
+}
 .delivery-note {
   margin: 12px 0 22px;
 }
 
-/* Dark mode follows the device setting. */
-@media (prefers-color-scheme: dark) {
-  :root {
+/* Dark mode is opt-in through the header toggle. */
+:root[data-theme="dark"] {
   --paper: #111916;
   --ink: #e4ebe5;
   --green: #92d1b0;
@@ -1451,8 +1467,16 @@ fieldset legend {
   --toast: #dfe9e2;
   --toast-ink: #10201a;
   color-scheme: dark;
-  }
-  .campus-photo {
-    filter: brightness(0.86) contrast(1.05);
-  }
+}
+:root[data-theme="dark"] .campus-photo {
+  filter: brightness(0.86) contrast(1.05);
+}
+.theme-toggle {
+  width: 36px;
+  padding: 0;
+}
+.theme-toggle i svg {
+  width: 19px;
+  height: 19px;
+  display: block;
 }

@@ -22,7 +22,7 @@ import {
   getSubscriptionUrl,
 } from "./mail.js";
 import { downloadCalendar } from "./calendar-file.js";
-import { mountIcons } from "./icons.js";
+import { icon, mountIcons } from "./icons.js";
 
 const $ = (selector) => document.querySelector(selector);
 const panel = $("#panel");
@@ -80,6 +80,18 @@ $("#topic").insertAdjacentHTML(
 );
 mountIcons();
 
+function applyTheme(dark) {
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+  const button = $("[data-action=theme]");
+  button.setAttribute("aria-pressed", dark);
+  button.title = dark ? "Light mode" : "Dark mode";
+  button.querySelector("i").innerHTML = icon(dark ? "sun" : "moon");
+  document
+    .querySelector('meta[name="theme-color"]')
+    .setAttribute("content", dark ? "#111916" : "#fbfaf5");
+}
+applyTheme(document.documentElement.dataset.theme === "dark");
 function signal(message) {
   const toast = $("#toast");
   toast.textContent = message;
@@ -798,6 +810,15 @@ const actions = {
       $("#search").value = "";
       render();
     }
+  },
+  theme: () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    try {
+      localStorage.setItem("berkeley-bulletin:theme", dark ? "dark" : "light");
+    } catch {
+      /* The choice still applies for this visit. */
+    }
+    applyTheme(dark);
   },
   share: async () => {
     const title = $("#panel-title")?.textContent || "Berkeley Bulletin";
