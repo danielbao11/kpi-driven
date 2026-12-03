@@ -72,6 +72,10 @@ class ConvertTests(unittest.TestCase):
     def test_locations_are_not_given_sentence_breaks(self):
         self.assertEqual(convert(row(location="Soda Hall<br>Room 306"))["location"], "Soda Hall Room 306")
 
+    def test_editor_copy_suffix_is_removed_from_titles(self):
+        self.assertEqual(convert(row(title="Exhibit | Time Capsules (copy)"))["title"], "Exhibit | Time Capsules")
+        self.assertEqual(convert(row(title="Copy Editing Workshop"))["title"], "Copy Editing Workshop")
+
 
 if __name__ == "__main__":
     unittest.main()

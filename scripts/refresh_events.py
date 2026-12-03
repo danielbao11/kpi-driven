@@ -91,7 +91,9 @@ def convert(row):
         # The source labels the final calendar day inclusively. Store an
         # exclusive boundary so the ranking and calendar export agree.
         end = (end or start).replace(hour=0, minute=0, second=0) + timedelta(days=1)
-    title = plain(row["title"])
+    # Organizers who duplicate a listing in the calendar editor can leave its
+    # "(copy)" suffix in the published title.
+    title = re.sub(r"\s*\((?:copy|copy \d+)\)$", "", plain(row["title"]), flags=re.I)
     summary = plain(row.get("summary"), sentences=True)
     details = plain(row.get("description"), sentences=True)
     organizer = plain(row.get("group_title")) or SOURCE["name"]
