@@ -850,8 +850,13 @@ fieldset legend {
   font-size: 19px;
   color: var(--ink-soft);
 }
+.about-page .about-note {
+  margin-top: 28px;
+  font-size: 14px;
+  color: var(--muted);
+}
 .about-back {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 .source-list {
   overflow-wrap: anywhere;
