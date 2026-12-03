@@ -602,6 +602,28 @@ button:hover {
 .row-save[aria-pressed="true"] svg {
   fill: var(--bookmark);
 }
+.audience-tag {
+  border: 1px solid var(--line-mid);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.restricted-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+  padding: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.restricted-note .text-action {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  text-decoration: underline;
+}
 .reason {
   font-size: 13px;
   color: var(--green);

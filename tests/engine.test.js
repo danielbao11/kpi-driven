@@ -393,3 +393,21 @@ test("a title that opens the description's sentence is kept", async () => {
     "In celebrating 15 years, Exploring the Permanent Collection revisits ten earlier exhibitions.",
   );
 });
+
+test("staff-only and grad-focused events are recognized without catching open ones", async () => {
+  const { audience } = await import("../js/engine.js");
+  const of = (title, description = "", organizer = "Library") =>
+    audience({ title, description, organizer });
+  assert.equal(of("BPM 102 People Management", "This workshop is for UC Berkeley Staff."), "staff");
+  assert.equal(of("Cost Share", "A specialty workshop.", "Human Resources"), "staff");
+  assert.equal(of("BIPOC Support Group", "This virtual space is for faculty and staff to join together."), "staff");
+  assert.equal(of("Dissertation Talk: Robot Learning"), "grad");
+  assert.equal(of("Job Search Strategies", "Grad students and postdocs may join for one or both sessions."), "grad");
+  assert.equal(
+    of("Advisory Committee", "Undergraduate and graduate students, staff, faculty, postdoctoral scholars are invited to apply."),
+    "",
+  );
+  assert.equal(of("Intro to Zotero", "Open to students, faculty and staff."), "");
+  assert.equal(of("Career fair", "This event is for students looking for internships."), "");
+  assert.equal(of("Lecture", "Free and open to the public."), "");
+});

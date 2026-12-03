@@ -4,6 +4,7 @@ import {
   rankEvents,
   pickEdition,
   briefDescription,
+  audience,
   isUpcoming,
   calendarUrl,
   formatWhen,
@@ -64,6 +65,14 @@ let mode = "all",
   timer,
   navigationChanged = false;
 let loadFailed = false;
+let showRestricted = false;
+try {
+  showRestricted = Boolean(
+    localStorage.getItem("berkeley-bulletin:show-restricted"),
+  );
+} catch {
+  /* Browser storage may be unavailable. */
+}
 const dateNow = () => new Date();
 $("#topic").insertAdjacentHTML(
   "beforeend",
@@ -170,6 +179,9 @@ function eventRow(e, note = "") {
     safe(clean(displayLocation(e))) +
     "</span>" +
     (note ? "<span>" + glyph("clock") + safe(note) + "</span>" : "") +
+    (audience(e)
+      ? '<span class="audience-tag">' + (audience(e) === "staff" ? "Staff" : "Grad") + "</span>"
+      : "") +
     (food
       ? '<span class="food-badge">' + glyph("food") + safe(food) + "</span>"
       : "") +
@@ -330,7 +342,7 @@ function render() {
     );
   }
   // Each explicitly saved date remains visible, including repeat performances.
-  const rows =
+  const ranked =
     mode === "saved"
       ? candidates.sort(
           (a, b) =>
@@ -338,6 +350,11 @@ function render() {
             a.title.localeCompare(b.title),
         )
       : rankEvents(candidates, activeProfile, now);
+  // Staff-only and grad-focused listings are hidden unless asked for.
+  const restricted =
+    mode === "saved" ? 0 : ranked.filter((e) => audience(e)).length;
+  const rows =
+    showRestricted || !restricted ? ranked : ranked.filter((e) => !audience(e));
   for (const button of document.querySelectorAll("[data-mode]"))
     button.setAttribute("aria-pressed", button.dataset.mode === mode);
   markNavigation();
@@ -423,6 +440,17 @@ function render() {
       '<div class="prompt"><span>Pick a few topics and this tab shows what fits.</span><button class="text-action" data-action="preferences">Pick topics</button></div>' +
       markup;
   }
+  if (restricted)
+    markup +=
+      '<p class="restricted-note">' +
+      (showRestricted
+        ? "Including " + restricted + " staff and grad events. "
+        : restricted +
+          (restricted === 1 ? " staff or grad event" : " staff and grad events") +
+          " hidden. ") +
+      '<button type="button" class="text-action" data-restricted>' +
+      (showRestricted ? "Hide them" : "Show them") +
+      "</button></p>";
   records.innerHTML = markup;
   records.setAttribute("aria-busy", "false");
   mountIcons(records);
@@ -599,7 +627,14 @@ function detail(id) {
   show(
     heading(clean(e.title)) +
       '<p class="eyebrow">' +
-      safe((e.tags || []).join(" · ") || "Campus event") +
+      safe(
+        [
+          ...(e.tags || []),
+          { staff: "For staff", grad: "Grad-focused" }[audience(e)],
+        ]
+          .filter(Boolean)
+          .join(" · ") || "Campus event",
+      ) +
       "</p>" +
       '<ul class="detail-list"><li>' +
       glyph("clock") +
@@ -727,7 +762,11 @@ function preview() {
     );
     return;
   }
-  const rows = pickEdition(data.events, profile, dateNow());
+  const rows = pickEdition(
+    data.events.filter((e) => !audience(e)),
+    profile,
+    dateNow(),
+  );
   show(
     heading("Email preview") +
       '<p class="dialog-intro">Roughly what your next email would say, based on today’s listings.</p>' +
@@ -851,6 +890,20 @@ document.addEventListener("click", async (event) => {
   if (b.hasAttribute("data-browse") || b.hasAttribute("data-home")) {
     setMode("all");
     if (b.hasAttribute("data-home")) window.scrollTo({ top: 0 });
+    return;
+  }
+  if (b.hasAttribute("data-restricted")) {
+    showRestricted = !showRestricted;
+    try {
+      localStorage.setItem(
+        "berkeley-bulletin:show-restricted",
+        showRestricted ? "1" : "",
+      );
+    } catch {
+      /* The choice still applies for this visit. */
+    }
+    render();
+    records.querySelector("[data-restricted]")?.focus({ preventScroll: true });
     return;
   }
   if (b.hasAttribute("data-food")) {

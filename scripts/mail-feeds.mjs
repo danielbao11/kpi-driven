@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import { gzipSync, gunzipSync } from "node:zlib";
 import {
   areCrossListed,
+  audience,
   briefDescription,
   calendarRange,
   calendarUrl,
@@ -220,7 +221,12 @@ function removeArchivedCrossListings(edition, listings) {
 }
 
 function newEdition(events, profile, period, id) {
-  const picks = pickEdition(events, profile, now);
+  // Emails leave out staff-only and grad-focused listings.
+  const picks = pickEdition(
+    events.filter((event) => !audience(event)),
+    profile,
+    now,
+  );
   const topics = profile.interests.join(" · ") || "All campus topics";
   const settings = new URL("#preferences", site).href;
   const summary = picks.length

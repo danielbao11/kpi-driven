@@ -280,6 +280,33 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   );
 }
 
+// Who an event is meant for, when the listing says it is not for students
+// in general: "staff" (employee trainings, HR) or "grad" (dissertation talks,
+// sessions for graduate students or postdocs). "" means everyone. A sentence
+// that also names undergraduates, students in general or several groups
+// counts as open to all.
+const staffOffices =
+  /^(?:human resources|controller'?s office|research administration|people & culture|business process management)\b/i;
+const staffAudience =
+  /\b(?:(?:is|are) (?:intended |designed |only )?for|open (?:only )?to|staff only|employees only)\b[^.]*\b(?:staff|employees|supervisors|managers)\b/i;
+const gradTitle = /\b(?:dissertation (?:talk|defense|seminar)|thesis defense|qualifying exam)\b/i;
+const gradAudience =
+  /\b(?:grad(?:uate)? students?|ph\.?d\.? students?|doctoral students?|postdocs?|postdoctoral (?:scholars?|fellows?))\b[^.]*\b(?:may|can|are (?:invited|welcome|encouraged)|only)\b|\b(?:for|open (?:only )?to|designed for)\b[^.]*\b(?:grad(?:uate)? students?|ph\.?d\.? students?|doctoral students?|postdocs?)\b/i;
+const everyone = /\b(?:undergrad\w*|all students|students, faculty|students and (?:faculty|staff)|everyone|general public|public is welcome|open to the public)\b/i;
+export function audience(event) {
+  const sentences = String(event.description || "").split(/(?<=[.!?])\s+/);
+  const says = (pattern, extra = /$^/) =>
+    sentences.some((sentence) => {
+      if (everyone.test(sentence) || extra.test(sentence)) return false;
+      return pattern.test(sentence);
+    });
+  if (staffOffices.test(event.organizer || "") || says(staffAudience, /\bstudents?\b/i))
+    return "staff";
+  if (gradTitle.test(event.title || "") || says(gradAudience, /\b(?:staff|faculty)\b/i))
+    return "grad";
+  return "";
+}
+
 // A one or two sentence summary for emails and previews. Campus descriptions
 // often open with a label, logistics or the title again, and some contain
 // math markup or meeting links, so those sentences are skipped. Returns ""
