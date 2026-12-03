@@ -9,7 +9,7 @@ import {
   formatWhen,
   displayLocation,
   INTERESTS,
-  rankEvents,
+  pickEdition,
 } from "../js/engine.js";
 import { FREQUENCIES, getDigestFeedPath, SITE_URL } from "../js/mail.js";
 
@@ -128,7 +128,7 @@ function removeArchivedCrossListings(edition, listings) {
 }
 
 function newEdition(events, profile, period, id) {
-  const ranked = rankEvents(events, profile, now).slice(0, 5);
+  const ranked = pickEdition(events, profile, now);
   const interests = profile.interests.join(", ") || "all campus interests";
   const summary = ranked.length
     ? `<ol>${ranked.map(renderEvent).join("")}</ol>`

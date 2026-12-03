@@ -2,6 +2,7 @@ import {
   INTERESTS,
   parsePreferences,
   rankEvents,
+  pickEdition,
   isUpcoming,
   calendarUrl,
   formatWhen,
@@ -490,7 +491,7 @@ function preview() {
     );
     return;
   }
-  const rows = rankEvents(data.events, profile, dateNow()).slice(0, 5);
+  const rows = pickEdition(data.events, profile, dateNow());
   show(
     heading("Your email preview") +
       '<p class="dialog-intro">A preview with the listings available now. Delivered editions use the listings available at publication.</p>' +

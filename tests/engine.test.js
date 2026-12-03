@@ -11,6 +11,7 @@ import {
   displayLocation,
   isUpcoming,
   parsePreferences,
+  pickEdition,
   rankEvents,
 } from "../js/engine.js";
 
@@ -286,5 +287,25 @@ test("placeholder venues point to the official listing while real venues are kep
   assert.equal(
     displayLocation({ location: "210 South Hall and online" }),
     "210 South Hall and online",
+  );
+});
+
+test("For you lists matches by day and editions keep their strongest picks in date order", () => {
+  const strong = { tags: ["Research", "Careers"], topicWeights: { Research: 3, Careers: 3 } };
+  const weak = { tags: ["Research"], topicWeights: { Research: 1 } };
+  const listings = [
+    event("Strong next week", "2027-02-07T12:00:00-08:00", strong),
+    event("Weak today", "2027-01-31T12:00:00-08:00", weak),
+    event("Strong today", "2027-01-31T15:00:00-08:00", strong),
+    event("Weak tomorrow", "2027-02-01T12:00:00-08:00", weak),
+  ];
+  const profile = { interests: ["Research", "Careers"] };
+  assert.deepEqual(
+    rankEvents(listings, profile, morning).map((e) => e.title),
+    ["Strong today", "Weak today", "Weak tomorrow", "Strong next week"],
+  );
+  assert.deepEqual(
+    pickEdition(listings, profile, morning, 2).map((e) => e.title),
+    ["Strong today", "Strong next week"],
   );
 });

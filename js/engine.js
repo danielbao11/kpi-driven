@@ -256,7 +256,18 @@ export function rankEvents(events, profile = {}, now = new Date()) {
     }
     return true;
   });
-  if (interests.size) return unique;
+  if (interests.size) {
+    // The score order above decides which cross-listing survives. Present
+    // matches day by day so dates read in order, strongest first within a day.
+    const days = new Map(unique.map((event) => [event, localDate(event.start)]));
+    return unique.sort(
+      (a, b) =>
+        days.get(a).localeCompare(days.get(b)) ||
+        b.score - a.score ||
+        Date.parse(a.start) - Date.parse(b.start) ||
+        a.title.localeCompare(b.title),
+    );
+  }
 
   // For the general board, list public programs before routine facility hours.
   // A topic in a title or official category carries more weight than a mention in the body.
@@ -269,6 +280,27 @@ export function rankEvents(events, profile = {}, now = new Date()) {
       Number(a.allDay) - Number(b.allDay) ||
       Date.parse(a.start) - Date.parse(b.start) ||
       a.title.localeCompare(b.title),
+  );
+}
+
+// An edition keeps its strongest matches across the whole period, then lists
+// them in date order like the board.
+export function pickEdition(events, profile = {}, now = new Date(), count = 5) {
+  const ranked = rankEvents(events, profile, now);
+  if (!ranked.some((event) => event.score)) return ranked.slice(0, count);
+  const order = new Map(ranked.map((event, index) => [event, index]));
+  const chosen = new Set(
+    [...ranked]
+      .sort(
+        (a, b) =>
+          b.score - a.score ||
+          Date.parse(a.start) - Date.parse(b.start) ||
+          a.title.localeCompare(b.title),
+      )
+      .slice(0, count),
+  );
+  return ranked.filter((event) => chosen.has(event)).sort(
+    (a, b) => order.get(a) - order.get(b),
   );
 }
 
