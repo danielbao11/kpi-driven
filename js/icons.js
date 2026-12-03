@@ -17,6 +17,7 @@ const shapes = {
   mailstamp:
     '<path d="M2 4l2 1 2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1 2-1v16l-2-1-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M5 8h14v8H5zm0 1 7 5 7-5"/>',
   external: '<path d="M13 4h7v7M20 4 10 14M10 6H5v14h14v-5"/>',
+  link: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
 };
 export function icon(name) {
   return (

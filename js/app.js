@@ -392,6 +392,8 @@ function show(markup) {
   if (title) title.focus({ preventScroll: true });
 }
 panel.addEventListener("close", () => {
+  if (location.hash.startsWith("#event="))
+    history.replaceState(null, "", location.pathname + location.search);
   const id = panel.dataset.returnEvent;
   if (id && document.activeElement === document.body) {
     const original = records.querySelector(
@@ -569,9 +571,29 @@ function detail(id) {
       glyph("calendar") +
       'Google Calendar</a><button class="button" data-ics="' +
       safe(id) +
-      '">Download .ics</button></div>',
+      '">Download .ics</button><button class="button" data-action="share">' +
+      glyph("link") +
+      "Share</button></div>",
   );
+  history.replaceState(null, "", "#event=" + encodeURIComponent(id));
 }
+// A shared link such as /#event=<id> opens that event once listings load.
+function openFromLink() {
+  const match = location.hash.match(/^#event=(.+)$/);
+  if (!match || !ready) return;
+  let id;
+  try {
+    id = decodeURIComponent(match[1]);
+  } catch {
+    id = "";
+  }
+  if (data.events.some((item) => item.id === id)) detail(id);
+  else {
+    history.replaceState(null, "", location.pathname + location.search);
+    signal("That event is no longer on the campus calendar.");
+  }
+}
+window.addEventListener("hashchange", openFromLink);
 function subscription() {
   const site = currentSiteBase();
   const feed = getDigestFeedUrl(profile, site);
@@ -693,6 +715,24 @@ const actions = {
     }
   },
   "apply-request": applyRequest,
+  share: async () => {
+    const title = $("#panel-title")?.textContent || "Berkeley Bulletin";
+    const link = location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url: link });
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(link);
+      signal("Event link copied.");
+    } catch {
+      signal("Copy this page’s address to share the event.");
+    }
+  },
   copy: async () => {
     const field = $("#feed-url");
     try {
@@ -891,6 +931,7 @@ async function initialize() {
       ". All times Pacific.";
     if (document.hidden) render();
     else refreshClock();
+    openFromLink();
     if (panel.open && $("#pending-preview")) preview();
   } catch {
     loadFailed = true;
