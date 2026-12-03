@@ -283,8 +283,13 @@ const time = new Intl.DateTimeFormat("en-US", {
   hour: "numeric",
   minute: "2-digit",
 });
+// Organizers sometimes enter a placeholder instead of a venue.
+const placeholderVenue =
+  /^(?:other campus location\b.*|.*\bsee (?:the )?event description\b.*|please register to receive\b.*|tba|tbd|to be (?:announced|determined))$/i;
+
 export function displayLocation(event) {
   const raw = (event.location || "").trim();
+  if (placeholderVenue.test(raw)) return "See event listing";
   const link = raw.match(/https?:\/\/\S+/i);
   if (!link) return raw || "See event listing";
   const venue = raw.replace(link[0], "").trim();

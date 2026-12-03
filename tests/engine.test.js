@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import {
   calendarRange,
   calendarUrl,
+  displayLocation,
   isUpcoming,
   parsePreferences,
   rankEvents,
@@ -272,4 +273,18 @@ test("email editions remain stable within a period and roll over at Pacific midn
   assert.match(monday[0], /campus\.xml#2027-02-01</);
   assert.match(monday[1], /campus\.xml#2027-02-01</);
   assert.match(monday[2], /campus\.xml#2027-02</);
+});
+
+test("placeholder venues point to the official listing while real venues are kept", () => {
+  for (const location of [
+    "Other Campus Location (see event description)",
+    "Please register to receive the campus location",
+    "TBA",
+  ])
+    assert.equal(displayLocation({ location }), "See event listing");
+  assert.equal(displayLocation({ location: "Soda Hall" }), "Soda Hall");
+  assert.equal(
+    displayLocation({ location: "210 South Hall and online" }),
+    "210 South Hall and online",
+  );
 });
