@@ -1,8 +1,9 @@
 // Lets the home-screen app open instantly and work offline. Every request
-// tries the network first, so a new deploy shows up as soon as there is a
-// connection; the cache is only a fallback. Event data also has its own
+// tries the network first and revalidates with the server rather than
+// trusting the browser's HTTP cache, so the site's modules always come from
+// the same deploy; the cache is only an offline fallback. Event data also has its own
 // offline copy in IndexedDB (see js/database.js).
-const CACHE = "berkeley-bulletin-v1";
+const CACHE = "berkeley-bulletin-v2";
 const SHELL = [
   "./",
   "./index.html",
@@ -46,7 +47,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || new URL(request.url).origin !== location.origin)
     return;
   event.respondWith(
-    fetch(request)
+    fetch(request, request.mode === "navigate" ? undefined : { cache: "no-cache" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();

@@ -27,6 +27,7 @@ import {
 import { downloadCalendar, downloadSavedCalendar } from "./calendar-file.js";
 import { icon, mountIcons } from "./icons.js";
 
+window.bulletinStarted = true;
 const $ = (selector) => document.querySelector(selector);
 const panel = $("#panel");
 const content = $("#panel-content");

@@ -264,5 +264,16 @@
       </p></noscript
     >
     <script src="./js/app.js" type="module"></script>
+    <script>
+      // If the scripts fail to start (for example, a stale cached file after
+      // an update), say so instead of showing "Loading…" forever.
+      setTimeout(function () {
+        if (window.bulletinStarted) return;
+        var records = document.getElementById("records");
+        if (records)
+          records.innerHTML =
+            '<div class="empty"><h3>The page didn’t finish loading</h3><p>Refresh to get the latest version.</p><button class="button outline" onclick="location.reload()">Refresh</button></div>';
+      }, 6000);
+    </script>
   </body>
 </html>
