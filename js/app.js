@@ -711,14 +711,23 @@ function preview() {
     heading("Your email preview") +
       '<p class="dialog-intro">A preview with the listings available now. Delivered editions use the listings available at publication.</p>' +
       '<div class="paper-mail"><div class="eyebrow">Berkeley Bulletin · ' +
-      safe(profile.frequency) +
-      '</div><h3 class="mail-head">The Campus Edit.</h3><p class="helper">' +
-      safe(profileLabel(profile)) +
+      safe(cap(profile.frequency)) +
+      ' edition</div><h3 class="mail-head">Your picks</h3><p class="helper">' +
+      safe(profile.interests.join(" · ") || "All campus topics") +
       "</p>" +
       (rows.length
         ? rows
-            .map(
-              (e) =>
+            .map((e, i) => {
+              const day = fmt(e.start, {
+                weekday: "long",
+                month: "short",
+                day: "numeric",
+              });
+              const food = foodNote(e);
+              return (
+                (i && day === fmt(rows[i - 1].start, { weekday: "long", month: "short", day: "numeric" })
+                  ? ""
+                  : '<div class="mail-day">' + safe(day) + "</div>") +
                 '<div class="mail-item"><h3><a href="' +
                 url(e.url) +
                 '" target="_blank" rel="noopener">' +
@@ -727,10 +736,13 @@ function preview() {
                 safe(formatWhen(e)) +
                 " · " +
                 safe(clean(displayLocation(e))) +
-                "</p><p>" +
+                "</p>" +
+                (food ? '<p class="mail-food">🍴 ' + safe(food) + "</p>" : "") +
+                '<p class="mail-why">' +
                 safe(e.reason) +
-                "</p></div>",
-            )
+                "</p></div>"
+              );
+            })
             .join("")
         : '<p class="placeholder">No upcoming matches. Try another interest.</p>') +
       "</div>" +
