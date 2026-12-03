@@ -37,16 +37,13 @@ function foldLine(line) {
   return result;
 }
 
-export function downloadCalendar(event) {
+function eventLines(event, stamp) {
   const title = event.title || "Berkeley event";
   const uid = event.id || [event.start, title].join("/");
   const lines = [
-    "BEGIN:VCALENDAR",
-    "VERSION:2.0",
-    "PRODID:-//Berkeley Bulletin//Campus events//EN",
     "BEGIN:VEVENT",
     "UID:" + escapeText(uid) + "@berkeley-bulletin",
-    "DTSTAMP:" + utcStamp(new Date()),
+    "DTSTAMP:" + stamp,
     ...dateLines(event),
     "SUMMARY:" + escapeText(title),
   ];
@@ -58,21 +55,49 @@ export function downloadCalendar(event) {
     if (["https:", "http:"].includes(url.protocol))
       lines.push("URL:" + url.href);
   }
-  lines.push("END:VEVENT", "END:VCALENDAR");
-  const content = lines.map(foldLine).join("\r\n") + "\r\n";
+  lines.push("END:VEVENT");
+  return lines;
+}
+
+// One calendar file holding any number of events.
+export function calendarFile(events, now = new Date()) {
+  const stamp = utcStamp(now);
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Berkeley Bulletin//Campus events//EN",
+    "CALSCALE:GREGORIAN",
+    ...events.flatMap((event) => eventLines(event, stamp)),
+    "END:VCALENDAR",
+  ];
+  return lines.map(foldLine).join("\r\n") + "\r\n";
+}
+
+function saveFile(content, filename) {
   const objectUrl = URL.createObjectURL(
     new Blob([content], { type: "text/calendar;charset=utf-8" }),
   );
-  const slug = title
-    .normalize("NFKC")
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-|-$/g, "");
   const link = document.createElement("a");
-  link.download =
-    "berkeley-" + (Array.from(slug).slice(0, 55).join("") || "event") + ".ics";
+  link.download = filename;
   link.href = objectUrl;
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+}
+
+export function downloadCalendar(event) {
+  const title = event.title || "Berkeley event";
+  const slug = title
+    .normalize("NFKC")
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+  saveFile(
+    calendarFile([event]),
+    "berkeley-" + (Array.from(slug).slice(0, 55).join("") || "event") + ".ics",
+  );
+}
+
+export function downloadSavedCalendar(events) {
+  saveFile(calendarFile(events), "berkeley-bulletin-saved-events.ics");
 }

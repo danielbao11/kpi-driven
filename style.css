@@ -602,6 +602,13 @@ button:hover {
 .row-save[aria-pressed="true"] svg {
   fill: var(--bookmark);
 }
+.saved-export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 16px 0 4px;
+}
 .audience-tag {
   border: 1px solid var(--line-mid);
   border-radius: 999px;

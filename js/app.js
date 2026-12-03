@@ -23,7 +23,7 @@ import {
   getDigestFeedUrl,
   getSubscriptionUrl,
 } from "./mail.js";
-import { downloadCalendar } from "./calendar-file.js";
+import { downloadCalendar, downloadSavedCalendar } from "./calendar-file.js";
 import { icon, mountIcons } from "./icons.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -440,6 +440,14 @@ function render() {
       '<div class="prompt"><span>Pick a few topics and this tab shows what fits.</span><button class="text-action" data-action="preferences">Pick topics</button></div>' +
       markup;
   }
+  if (mode === "saved" && rows.length > 1)
+    markup =
+      '<div class="saved-export"><button type="button" class="button outline" data-export-saved>' +
+      glyph("calendar") +
+      "Add all " +
+      rows.length +
+      ' to your calendar</button><span class="helper">One .ics file for Apple, Google or Outlook Calendar.</span></div>' +
+      markup;
   if (restricted)
     markup +=
       '<p class="restricted-note">' +
@@ -890,6 +898,21 @@ document.addEventListener("click", async (event) => {
   if (b.hasAttribute("data-browse") || b.hasAttribute("data-home")) {
     setMode("all");
     if (b.hasAttribute("data-home")) window.scrollTo({ top: 0 });
+    return;
+  }
+  if (b.hasAttribute("data-export-saved")) {
+    const now = dateNow();
+    const upcoming = data.events
+      .filter((e) => saved.has(e.id) && isUpcoming(e, now))
+      .sort((a, c) => Date.parse(a.start) - Date.parse(c.start));
+    if (upcoming.length) {
+      downloadSavedCalendar(upcoming);
+      signal(
+        "Downloaded " +
+          upcoming.length +
+          " events. Open the file to add them to your calendar.",
+      );
+    }
     return;
   }
   if (b.hasAttribute("data-restricted")) {
