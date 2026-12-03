@@ -39,4 +39,4 @@ node scripts/mail-feeds.mjs --out _site/feeds
 
 ## Credits
 
-Campus photo by [Charlie Nguyen (brainchildvn)](https://commons.wikimedia.org/wiki/File:UCBerkeleyCampus.jpg), licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). Cropped and tinted for the bulletin. Instrument Serif, DM Sans and IBM Plex Mono are bundled with their SIL Open Font Licenses in the assets directory. This is an independent student project.
+DM Sans is bundled with its SIL Open Font License in the assets directory. This is an independent student project.

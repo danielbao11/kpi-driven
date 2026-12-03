@@ -64,16 +64,6 @@ let mode = "all",
   navigationChanged = false;
 let loadFailed = false;
 const dateNow = () => new Date();
-function updateIssueDate() {
-  const date = $("#issue-date");
-  date.textContent = fmt(dateNow(), {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-updateIssueDate();
 $("#topic").insertAdjacentHTML(
   "beforeend",
   INTERESTS.map((t) => "<option>" + safe(t) + "</option>").join(""),
@@ -107,8 +97,8 @@ function syncEdition() {
   $("#side-frequency").textContent = cap(profile.frequency);
   const heroButton = $(".hero [data-action=preferences]");
   heroButton.lastChild.textContent = profile.interests.length
-    ? "Edit my interests"
-    : "Set my interests";
+    ? "Change your topics"
+    : "Pick your topics";
 }
 function setMode(next, scroll = false) {
   navigationChanged = true;
@@ -359,7 +349,7 @@ function render() {
     ? " (" + upcomingSaved.length + ")"
     : "";
   $("#list-title").textContent =
-    mode === "saved" ? "Saved events" : "The bulletin board";
+    mode === "saved" ? "Saved" : "Upcoming";
   const lastDay = mode === "saved" ? new Map() : recurringSchedules();
   const ongoing = rows.filter((e) => lastDay.has(scheduleKey(e)));
   const listed = ongoing.length ? rows.filter((e) => !ongoing.includes(e)) : rows;
@@ -782,7 +772,7 @@ function about() {
       '<p>We check Berkeley calendars daily, remove past events and rank matches to your interests. Use each event’s official listing for changes or registration.</p><ul class="source-list">' +
       sources +
       "</ul>" +
-      '<div class="credits helper">Campus photograph by <a href="https://commons.wikimedia.org/wiki/File:UCBerkeleyCampus.jpg">Charlie Nguyen (brainchildvn)</a>, licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>. Cropped and tinted for this edition. Built by KPI Driven. <a href="https://github.com/danielbao11/kpi-driven">Project repository</a>.</div>',
+      '<div class="credits helper">Built by KPI Driven. Set in DM Sans (SIL Open Font License). <a href="https://github.com/danielbao11/kpi-driven">Project repository</a>.</div>',
   );
 }
 const actions = {
@@ -1014,9 +1004,8 @@ let clockTimer;
 function refreshClock() {
   clearTimeout(clockTimer);
   if (document.hidden || !ready) return;
-  updateIssueDate();
   refreshVisibleRows();
-  // Re-evaluate approaching end times and update the masthead across Pacific midnight.
+  // Re-evaluate approaching end times and the Today heading across Pacific midnight.
   const now = Date.now();
   const hour = 60 * 60 * 1000;
   let next = now + hour - (now % hour);
