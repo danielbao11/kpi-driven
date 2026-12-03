@@ -213,9 +213,8 @@ export function rankEvents(events, profile = {}, now = new Date()) {
     let reason = "Listed on the UC Berkeley campus calendar.";
     if (terms.length) {
       reason =
-        "The event listing mentions " +
-        list.format(terms.slice(0, 2).map((term) => "“" + term + "”")) +
-        ".";
+        "Mentions " +
+        list.format(terms.slice(0, 2).map((term) => "“" + term + "”"));
     } else if (score) {
       reason =
         "Matches your interest in " +

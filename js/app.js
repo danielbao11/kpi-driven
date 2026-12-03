@@ -633,11 +633,13 @@ function detail(id) {
       url(calendarUrl(e)) +
       '" target="_blank" rel="noopener">' +
       glyph("calendar") +
-      'Google Calendar</a><button class="button" data-ics="' +
-      safe(id) +
-      '">Download .ics</button><button class="button" data-action="share">' +
+      'Add to Google Calendar</a></div><p class="more-actions"><button type="button" class="text-action" data-action="share">' +
       glyph("link") +
-      "Share</button></div>",
+      'Share link</button><button type="button" class="text-action" data-ics="' +
+      safe(id) +
+      '">' +
+      glyph("calendar") +
+      "Apple or Outlook calendar (.ics)</button></p>",
   );
   history.replaceState(null, "", "#event=" + encodeURIComponent(id));
 }

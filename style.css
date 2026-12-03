@@ -1360,14 +1360,37 @@ fieldset legend {
   .top-email {
     min-height: 42px;
   }
-  .campus-photo {
-    aspect-ratio: 3.18;
-  }
-  .postcard figcaption {
-    font-size: 10px;
+  /* On phones the listings matter more than the photo. */
+  .postcard {
+    display: none;
   }
 }
 
+.more-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.more-actions .text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 0;
+  color: var(--muted);
+}
+.more-actions .text-action:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.more-actions svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
 .delivery-note {
   margin: 12px 0 22px;
 }

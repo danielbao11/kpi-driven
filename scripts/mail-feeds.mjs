@@ -86,12 +86,6 @@ const css = {
   footer: "margin:28px 0 0;padding-top:16px;border-top:3px double #9da99d;font-size:14px;",
 };
 
-function whyLine(event) {
-  const reason = String(event.reason || "");
-  const mentions = reason.match(/^The event listing mentions (.+)\.$/);
-  return mentions ? "Mentions " + mentions[1] : reason;
-}
-
 function foodLine(event) {
   if (!event.tags?.includes("Free food")) return "";
   const said = String(event.topicEvidence?.["Free food"] || "Free food").trim();
@@ -118,7 +112,7 @@ function renderEvent(event) {
     `<li style="${css.item}"><p style="${css.name}">${title}</p>` +
     `<p style="${css.meta}">${details}</p>` +
     (food ? `<p style="${css.food}">${escape(food)}</p>` : "") +
-    `<p style="${css.why}">${escape(whyLine(event))}</p>` +
+    `<p style="${css.why}">${escape(event.reason)}</p>` +
     `<p style="${css.actions}">${calendar}${listing}</p></li>`
   );
 }
