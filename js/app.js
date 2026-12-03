@@ -25,6 +25,7 @@ import {
   getSubscriptionUrl,
 } from "./mail.js";
 import { downloadCalendar, downloadSavedCalendar } from "./calendar-file.js";
+import { reply, CHAT_EXAMPLES } from "./chat.js";
 import { icon, mountIcons } from "./icons.js";
 
 window.bulletinStarted = true;
@@ -632,7 +633,7 @@ function eventDescription(event) {
     .map(([, link]) => link);
   return [description, ...venueLinks].filter(Boolean).join(" ");
 }
-function detail(id) {
+function detail(id, fromChat = false) {
   const e = data.events.find((item) => item.id === id);
   if (!e) return;
   show(
@@ -679,10 +680,109 @@ function detail(id) {
       safe(id) +
       '">' +
       glyph("calendar") +
-      "Apple or Outlook calendar (.ics)</button></p>",
+      "Apple or Outlook calendar (.ics)</button></p>" +
+      (fromChat
+        ? '<p class="back-to-chat"><button type="button" class="text-action" data-action="ask">← Back to chat</button></p>'
+        : ""),
   );
   history.replaceState(null, "", "#event=" + encodeURIComponent(id));
 }
+
+// "Ask the Bulletin": a conversation about campus events. The answers come
+// from js/chat.js and the conversation lasts for this visit.
+const chat = { log: [], state: {} };
+function chatEventCard({ event: e, why }) {
+  return (
+    '<li class="chat-event"><button type="button" data-chat-event="' +
+    safe(e.id) +
+    '">' +
+    (eventKind(e) ? '<span class="kind">' + safe(eventKind(e)) + "</span>" : "") +
+    '<span class="chat-event-title">' +
+    safe(clean(e.title)) +
+    "</span></button><span class=\"chat-event-meta\">" +
+    safe(formatWhen(e)) +
+    " · " +
+    safe(clean(displayLocation(e))) +
+    "</span>" +
+    (why ? '<span class="chat-why">' + safe(why) + "</span>" : "") +
+    "</li>"
+  );
+}
+function chatMessage(entry, index) {
+  if (entry.role === "you")
+    return '<div class="chat-msg you"><p>' + safe(entry.text) + "</p></div>";
+  const latest = index === chat.log.length - 1;
+  return (
+    '<div class="chat-msg bot"><p>' +
+    safe(entry.text) +
+    "</p>" +
+    (entry.events?.length
+      ? '<ul class="chat-events">' + entry.events.map(chatEventCard).join("") + "</ul>"
+      : "") +
+    (entry.preferences && latest
+      ? '<div class="chat-actions"><button type="button" class="button primary" data-chat-save>Save these topics</button></div>'
+      : "") +
+    (entry.chips?.length && latest
+      ? '<div class="chat-chips">' +
+        entry.chips
+          .map((chip) => '<button type="button" class="chip" data-chip="' + safe(chip) + '">' + safe(chip) + "</button>")
+          .join("") +
+        "</div>"
+      : "") +
+    "</div>"
+  );
+}
+function renderChat() {
+  const log = $("#chat-log");
+  if (!log) return;
+  log.innerHTML = chat.log.map(chatMessage).join("");
+  mountIcons(log);
+  log.lastElementChild?.scrollIntoView({ block: "end" });
+}
+function openChat() {
+  if (!chat.log.length)
+    chat.log.push({
+      role: "bot",
+      text: "Hi! Ask me what’s happening on campus, like free food tonight or AI talks this week. I’ll find events and say why each one fits.",
+      chips: CHAT_EXAMPLES,
+    });
+  show(
+    heading("Ask the Bulletin") +
+      '<div id="chat-log" class="chat-log" role="log" aria-live="polite"></div>' +
+      '<form id="chat-form" class="chat-form"><label class="sr" for="chat-input">Your question</label><input id="chat-input" autocomplete="off" placeholder="Free food this week?" maxlength="200"><button type="submit" class="button primary" aria-label="Send">' +
+      glyph("send") +
+      "</button></form>",
+  );
+  renderChat();
+  $("#chat-input").focus({ preventScroll: true });
+}
+async function sendChat(text) {
+  const message = String(text || "").trim();
+  if (!message) return;
+  chat.log.push({ role: "you", text: message });
+  if (!ready) {
+    chat.log.push({ role: "bot", text: "Still loading events. Try again in a moment." });
+    renderChat();
+    return;
+  }
+  const answer = reply(message, chat.state, {
+    events: data.events,
+    now: dateNow(),
+    profile,
+    includeRestricted: showRestricted,
+  });
+  chat.state = answer.state;
+  chat.log.push({ role: "bot", ...answer });
+  renderChat();
+}
+document.addEventListener("submit", (event) => {
+  if (event.target.id !== "chat-form") return;
+  event.preventDefault();
+  const input = $("#chat-input");
+  sendChat(input.value);
+  input.value = "";
+  input.focus({ preventScroll: true });
+});
 // A shared link such as /#event=<id> opens that event once listings load.
 function openFromLink() {
   // The email footer links to #preferences.
@@ -825,6 +925,7 @@ function preview() {
   );
 }
 const actions = {
+  ask: openChat,
   preferences: editPreferences,
   preview,
   subscribe: subscription,
@@ -903,6 +1004,36 @@ document.addEventListener("click", async (event) => {
   if (b.hasAttribute("data-browse") || b.hasAttribute("data-home")) {
     setMode("all");
     if (b.hasAttribute("data-home")) window.scrollTo({ top: 0 });
+    return;
+  }
+  if (b.dataset.chip) {
+    sendChat(b.dataset.chip.replace(/\s*\(\d+ left\)$/, ""));
+    $("#chat-input")?.focus({ preventScroll: true });
+    return;
+  }
+  if (b.dataset.chatEvent) {
+    detail(b.dataset.chatEvent, true);
+    return;
+  }
+  if (b.hasAttribute("data-chat-save")) {
+    const offer = [...chat.log].reverse().find((entry) => entry.preferences);
+    if (!offer) return;
+    profile = {
+      interests: INTERESTS.filter((t) => offer.preferences.interests.includes(t)),
+      frequency: offer.preferences.frequency,
+    };
+    const persisted = await writePreferences(profile);
+    syncEdition();
+    delete offer.preferences;
+    chat.log.push({
+      role: "bot",
+      text:
+        (persisted ? "Saved! " : "Saved for this visit. ") +
+        "Your For you tab now shows these topics. To get the email, use Get it by email.",
+      chips: ["What’s on this week for me?"],
+    });
+    renderChat();
+    setMode("personal");
     return;
   }
   if (b.hasAttribute("data-export-saved")) {

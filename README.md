@@ -7,10 +7,11 @@ KPI Driven’s Fall 2026 Codebase Ramp Up Program project helps Berkeley student
 ## A two-minute demo
 
 1. Open **Pick your topics** and type “Send me AI research talks and workshops weekly.” The topic chips update as you type. Save, and the For you tab lists matching events by day and time.
-2. Use the **When** menu to narrow the board to today, this weekend or this week. Exhibits and gym or building hours that repeat every day sit in the collapsed **Exhibits & recurring hours** row, and the orange bar shows events with free food.
-3. Open an event for its time, venue, organizer, official listing and calendar links, or use the calendar icon on any row to add it to Google Calendar in one click. **Share link** copies an address that opens that event directly. Bookmark it, then reopen the site to see that the device remembers it.
-4. Under **Change topics**, enter “Only startups, monthly.” Save and open **Preview the email** to see how the picks and cadence changed.
-5. Open **Email edition** and select **Sign up on Blogtrottr**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
+2. Open **Ask a question** and try “free food this week”, then “what about tomorrow?”, “only seminars” or “email me weekly about startups”. Each answer lists matching events with the reason they match, suggests follow-ups that will find something, and loosens the request (saying how) when nothing matches exactly. It runs on the device with rules in `js/chat.js`, so it needs no API key.
+3. Use the **When** menu to narrow the board to today, this weekend or this week. Exhibits and gym or building hours that repeat every day sit in the collapsed **Exhibits & recurring hours** row, and the orange bar shows events with free food.
+4. Open an event for its time, venue, organizer, official listing and calendar links, or use the calendar icon on any row to add it to Google Calendar in one click. **Share link** copies an address that opens that event directly. Bookmark it, then reopen the site to see that the device remembers it.
+5. Under **Change topics**, enter “Only startups, monthly.” Save and open **Preview the email** to see how the picks and cadence changed.
+6. Open **Email edition** and select **Sign up on Blogtrottr**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
 
 ## How the demo works
 

@@ -602,6 +602,111 @@ button:hover {
 .row-save[aria-pressed="true"] svg {
   fill: var(--bookmark);
 }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.hero .hero-actions .button {
+  margin-top: 0;
+}
+/* Ask the Bulletin */
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 180px;
+  max-height: min(56dvh, 520px);
+  overflow-y: auto;
+  padding: 4px 2px 12px;
+}
+.chat-msg {
+  max-width: 92%;
+}
+.chat-msg p {
+  margin: 0;
+  line-height: 1.45;
+}
+.chat-msg.you {
+  align-self: flex-end;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 14px 14px 4px 14px;
+  padding: 8px 13px;
+}
+.chat-msg.bot {
+  align-self: flex-start;
+  background: var(--pale);
+  border-radius: 14px 14px 14px 4px;
+  padding: 10px 13px;
+}
+.chat-events {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.chat-event {
+  display: grid;
+  gap: 2px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+}
+.chat-event button {
+  text-align: left;
+  padding: 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.chat-event button:hover .chat-event-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chat-event-meta,
+.chat-why {
+  font-size: 13px;
+  color: var(--muted);
+}
+.chat-why {
+  color: var(--green);
+}
+.chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chat-chips .chip {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.chat-actions {
+  margin-top: 10px;
+}
+.chat-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.chat-form .button {
+  min-width: 46px;
+  padding-inline: 12px;
+}
+.back-to-chat {
+  margin-top: 10px;
+}
+.back-to-chat .text-action {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
 .saved-export {
   display: flex;
   flex-wrap: wrap;
