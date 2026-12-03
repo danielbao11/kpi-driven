@@ -6,14 +6,17 @@ KPI Driven’s Fall 2026 Codebase Ramp Up Program project helps Berkeley student
 
 ## A two-minute demo
 
-1. Open **Set my interests** and enter “Send me AI research talks and workshops weekly.” Apply the request, check the topics it selected, and save. The For you view shows matching listings and explains the selections.
-2. Open an event for its time, venue, organizer, official listing and calendar links. Bookmark it, then reopen the site to see that the device remembers it.
-3. Under **Edit preferences**, enter “Only startups, monthly.” Save and open **Preview my edition** to see how the selection and cadence changed.
-4. Open **Email edition** and select **Continue to email signup**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
+1. Open **Set my interests** and type “Send me AI research talks and workshops weekly.” The topic chips update as you type. Save, and the For you view lists matching events day by day and explains each pick.
+2. Use the **When** menu to narrow the board to today, this weekend or this week. Exhibits and gym or building hours that repeat every day sit in the collapsed **Exhibits & recurring hours** row, and the orange bar shows events with free food.
+3. Open an event for its time, venue, organizer, official listing and calendar links, or use the calendar icon on any row to add it to Google Calendar in one click. **Share link** copies an address that opens that event directly. Bookmark it, then reopen the site to see that the device remembers it.
+4. Under **Edit preferences**, enter “Only startups, monthly.” Save and open **Preview my edition** to see how the selection and cadence changed.
+5. Open **Email edition** and select **Continue to email signup**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
 
 ## How the demo works
 
-The browser imports the daily snapshot into IndexedDB and retrieves event and preference records during the main user journey. The importer consolidates cross-listings and stores topic weights with the phrases that produced them. The recommendation engine removes expired records, scores topics using the event title, category and description, and shows the nearest matching occurrence of recurring events. The natural-language preference editor recognizes seven campus-interest categories and supports additions, removals and changes of cadence. It uses transparent rules and runs on the device.
+The browser imports the daily snapshot into IndexedDB and retrieves event and preference records during the main user journey. The importer consolidates cross-listings and stores topic weights with the phrases that produced them. The recommendation engine removes expired records, scores topics using the event title, category and description, and shows the nearest matching occurrence of recurring events. The natural-language preference editor recognizes seven campus-interest categories and supports additions, removals (“everything but workshops”, “nothing about careers”) and changes of cadence. It uses transparent rules and runs on the device.
+
+The site follows the device’s light or dark setting.
 
 The public Pages workflow creates an RSS edition for each combination of interests and daily, weekly or monthly delivery. A stable issue ID prevents duplicate deliveries within an edition period. Weekly issues turn over on Monday and monthly issues on the first of the month in Berkeley time. Delivery begins after the subscriber confirms with Blogtrottr and the provider detects a new issue. The board and preview always use current listings. Published issues keep their original picks and timestamp. If two departments list the same talk, a correction can remove the duplicate row in the public feed under the original issue ID. The full email address and subscription confirmation stay with the delivery service. The free plan includes ads. [Delivery help](https://blogtrottr.com/help)
 
