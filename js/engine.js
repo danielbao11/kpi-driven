@@ -280,6 +280,45 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   );
 }
 
+// A one or two word label for what kind of event a listing is, shown before
+// its title. The title is checked first, then the opening of the description.
+const kinds = [
+  ["Dissertation", /\b(?:dissertation|thesis defense|qualifying exam)\b/i],
+  ["Exhibit", /\b(?:exhibit(?:ion)?s?|installation)\b/i],
+  ["Office hours", /\boffice hours\b/i],
+  ["Info session", /\binfo(?:rmation(?:al)?)? sessions?\b|\bwebinar\b/i],
+  ["Workshop", /\b(?:workshops?|bootcamp|hands[ -]on|training)\b/i],
+  ["Book talk", /\b(?:book (?:talk|chat|launch|reading)|author talk)\b/i],
+  ["Book club", /\bbook club\b/i],
+  ["Seminar", /\bseminars?\b/i],
+  ["Colloquium", /\bcolloqui(?:um|a)\b/i],
+  ["Lecture", /\b(?:lectures?|keynote)\b/i],
+  ["Panel", /\b(?:panel|roundtable|town hall)\b/i],
+  ["Conference", /\b(?:conference|symposium|summit|forum|institute \d|annual .* institute)\b/i],
+  ["Support group", /\bsupport group\b/i],
+  ["Concert", /\b(?:concert|recital|gamelan|choir|orchestra|ensemble|jazz)\b/i],
+  ["Performance", /\b(?:performance|theat(?:er|re)|dance|opera|comedy|improv)\b/i],
+  ["Film", /\b(?:film|screening|movie|cinema)\b/i],
+  ["Poetry", /\b(?:poems?|poetry)\b/i],
+  ["Game", /\bvs\.?\s|\b(?:basketball|football|volleyball|soccer|baseball|softball|water polo|tennis|rugby)\b.*\bat [A-Z]|\b(?:basketball|football|volleyball|soccer|baseball|softball|water polo) (?:game|match)\b/i],
+  ["Team practice", /\b(?:IA|team) [A-Z]{2,3} [Pp]ractice\b/],
+  ["Fitness", /\b(?:open rec|lap swim|yoga|fitness|climbing|physed|building hours)\b/i],
+  ["Tour", /\b(?:tours?|bird walk|nature walk|hike)\b/i],
+  ["Deadline", /\b(?:deadline|applications? (?:open|due))\b/i],
+  ["Fair", /\b(?:career fair|job fair|fair|expo)\b/i],
+  ["Meetup", /\b(?:meetup|meet-up|social|mixer|networking|happy hour|gathering|study hall|kaffeeklatsch|lunch)\b/i],
+  ["Talk", /\b(?:talks?|talking|conversation|presents|speaker)\b/i],
+];
+// "Jane Doe: Title" or "Jane Doe | Title" is how departments list a talk.
+const speakerTitle = /^\p{Lu}[\p{L}.'’-]+(?: \p{Lu}[\p{L}.'’-]+){1,3}\s*[:|]\s/u;
+export function eventKind(event) {
+  const title = String(event.title || "");
+  const opening = String(event.description || "").slice(0, 160);
+  for (const text of [title, opening])
+    for (const [label, pattern] of kinds) if (pattern.test(text)) return label;
+  return speakerTitle.test(title) ? "Talk" : "";
+}
+
 // Who an event is meant for, when the listing says it is not for students
 // in general: "staff" (employee trainings, HR) or "grad" (dissertation talks,
 // sessions for graduate students or postdocs). "" means everyone. A sentence

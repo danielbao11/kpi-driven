@@ -609,6 +609,21 @@ button:hover {
   gap: 8px 14px;
   padding: 16px 0 4px;
 }
+/* What kind of event, shown before the title. */
+.kind {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--pale);
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
 .audience-tag {
   border: 1px solid var(--line-mid);
   border-radius: 999px;

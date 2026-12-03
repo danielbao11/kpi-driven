@@ -5,6 +5,7 @@ import {
   pickEdition,
   briefDescription,
   audience,
+  eventKind,
   isUpcoming,
   calendarUrl,
   formatWhen,
@@ -172,6 +173,7 @@ function eventRow(e, note = "") {
     '<div><h4><button type="button" data-event="' +
     safe(e.id) +
     '">' +
+    (eventKind(e) ? '<span class="kind">' + safe(eventKind(e)) + "</span>" : "") +
     safe(clean(e.title)) +
     "</button></h4>" +
     '<div class="record-meta"><span>' +
@@ -637,6 +639,7 @@ function detail(id) {
       '<p class="eyebrow">' +
       safe(
         [
+          eventKind(e),
           ...(e.tags || []),
           { staff: "For staff", grad: "Grad-focused" }[audience(e)],
         ]
@@ -800,6 +803,7 @@ function preview() {
                 '<div class="mail-item"><h3><a href="' +
                 url(e.url) +
                 '" target="_blank" rel="noopener">' +
+                (eventKind(e) ? '<span class="kind">' + safe(eventKind(e)) + "</span>" : "") +
                 safe(clean(e.title)) +
                 "</a></h3><p>" +
                 safe(formatWhen(e)) +

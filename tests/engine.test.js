@@ -411,3 +411,22 @@ test("staff-only and grad-focused events are recognized without catching open on
   assert.equal(of("Career fair", "This event is for students looking for internships."), "");
   assert.equal(of("Lecture", "Free and open to the public."), "");
 });
+
+test("events get a short kind label from their title or description", async () => {
+  const { eventKind } = await import("../js/engine.js");
+  const kind = (title, description = "") => eventKind({ title, description });
+  assert.equal(kind("Exhibit | Time Capsules: Exploring the Permanent Collection"), "Exhibit");
+  assert.equal(kind("Research Librarian Office Hours: Latin America"), "Office hours");
+  assert.equal(kind("CTML Seminar Series: Johannes Blom"), "Seminar");
+  assert.equal(kind("Dissertation Talk: Robot Learning"), "Dissertation");
+  assert.equal(kind("Lunch Poems: Sara Nicholson"), "Poetry");
+  assert.equal(kind("House to Haas: Pregame Experience - MBB vs Vanderbilt"), "Game");
+  assert.equal(kind("SBIR/STTR Grant Funding", "A webinar on contracts."), "Info session");
+  assert.equal(kind("IA BB Practice"), "Team practice");
+  assert.equal(kind("Collage Jam!", "Take part in a hands-on collage."), "Workshop");
+  assert.equal(kind("Dave Pagliarini: Mining mitochondria"), "Talk");
+  assert.equal(kind("UCBRC Book Club - Virtual"), "Book club");
+  assert.equal(kind("California Men’s Basketball at Utah"), "Game");
+  assert.equal(kind("December Bird Walk"), "Tour");
+  assert.equal(kind("Mystery listing"), "");
+});

@@ -6,6 +6,7 @@ import {
   areCrossListed,
   audience,
   briefDescription,
+  eventKind,
   calendarRange,
   calendarUrl,
   formatWhen,
@@ -80,6 +81,7 @@ const css = {
   item: "margin:0;padding:14px 0;border-bottom:1px solid #e3e7dc;",
   name: "margin:0;font-size:17px;font-weight:600;line-height:1.35;",
   link: "color:#144c3b;text-decoration:none;",
+  kind: "display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#edf0e4;color:#144c3b;font-size:12px;font-weight:600;line-height:1.5;vertical-align:2px;",
   meta: "margin:6px 0 0;font-size:14px;color:#52635b;",
   about: "margin:8px 0 0;font-size:14px;line-height:1.5;color:#2f4339;",
   food: "margin:8px 0 0;font-size:13px;font-weight:600;color:#8a3d12;",
@@ -112,7 +114,11 @@ function renderEvent(event) {
     ? ` · <a href="${escape(source)}" style="${css.action}">Event details</a>`
     : "";
   return (
-    `<li style="${css.item}"><p style="${css.name}">${title}</p>` +
+    `<li style="${css.item}"><p style="${css.name}">` +
+    (eventKind(event)
+      ? `<span style="${css.kind}">${escape(eventKind(event))}</span> `
+      : "") +
+    `${title}</p>` +
     `<p style="${css.meta}">${details}</p>` +
     (about ? `<p style="${css.about}">${escape(about)}</p>` : "") +
     (food ? `<p style="${css.food}">${escape(food)}</p>` : "") +
@@ -191,7 +197,7 @@ function officialListingsByUrl(events) {
 // original year, start, end and room even when the source changes.
 const publishedRows = [
   /<li><p><strong><a href="([^"<]+)">([^<]*)<\/a><\/strong><br>([^<]*)<br>[^<]*<br><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)">Add to Google Calendar<\/a><\/p><\/li>/g,
-  /<li style="[^"<]*"><p style="[^"<]*"><a href="([^"<]+)" style="[^"<]*">([^<]*)<\/a><\/p><p style="[^"<]*">([^<]*)<\/p>(?:<p style="[^"<]*">[^<]*<\/p>){0,2}<p style="[^"<]*"><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)" style="[^"<]*">Add to Google Calendar<\/a>(?: · <a href="[^"<]+" style="[^"<]*">Event details<\/a>)?<\/p><\/li>/g,
+  /<li style="[^"<]*"><p style="[^"<]*">(?:<span style="[^"<]*">[^<]*<\/span> )?<a href="([^"<]+)" style="[^"<]*">([^<]*)<\/a><\/p><p style="[^"<]*">([^<]*)<\/p>(?:<p style="[^"<]*">[^<]*<\/p>){0,2}<p style="[^"<]*"><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)" style="[^"<]*">Add to Google Calendar<\/a>(?: · <a href="[^"<]+" style="[^"<]*">Event details<\/a>)?<\/p><\/li>/g,
 ];
 
 function removeArchivedCrossListings(edition, listings) {
