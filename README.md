@@ -6,11 +6,11 @@ KPI Driven’s Fall 2026 Codebase Ramp Up Program project helps Berkeley student
 
 ## A two-minute demo
 
-1. Open **Set my interests** and type “Send me AI research talks and workshops weekly.” The topic chips update as you type. Save, and the For you view lists matching events day by day and explains each pick.
+1. Open **Pick your topics** and type “Send me AI research talks and workshops weekly.” The topic chips update as you type. Save, and the For you tab lists matching events by day and time.
 2. Use the **When** menu to narrow the board to today, this weekend or this week. Exhibits and gym or building hours that repeat every day sit in the collapsed **Exhibits & recurring hours** row, and the orange bar shows events with free food.
 3. Open an event for its time, venue, organizer, official listing and calendar links, or use the calendar icon on any row to add it to Google Calendar in one click. **Share link** copies an address that opens that event directly. Bookmark it, then reopen the site to see that the device remembers it.
-4. Under **Edit preferences**, enter “Only startups, monthly.” Save and open **Preview my edition** to see how the selection and cadence changed.
-5. Open **Email edition** and select **Continue to email signup**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
+4. Under **Change topics**, enter “Only startups, monthly.” Save and open **Preview the email** to see how the picks and cadence changed.
+5. Open **Email edition** and select **Sign up on Blogtrottr**. Blogtrottr opens with your personalized feed address already filled in. Enter your own email there, leave the delivery setting on “As soon as possible” and confirm in your inbox. Each email links to unsubscribe. A different topic selection or cadence has a different feed URL, so replace an old subscription to change what reaches your inbox.
 
 ## How the demo works
 

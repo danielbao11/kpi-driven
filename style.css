@@ -641,16 +641,13 @@ body:has(dialog[open]) {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: var(--paper);
-  padding-block: 5px;
+  height: 0;
   display: flex;
   justify-content: flex-end;
-  align-items: center;
-  color: var(--muted);
-  margin-bottom: -8px;
 }
 .dialog-cap .icon-button {
   border: 0;
+  margin-top: -6px;
   background: var(--pale);
   width: 39px;
   height: 39px;

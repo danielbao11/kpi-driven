@@ -387,36 +387,36 @@ function render() {
     if (search || topic || when)
       markup = empty(
         "No listings match",
-        "Try another day or topic, or clear your search.",
+        "Try a different day or topic.",
         "reset",
         "Clear filters",
       );
     else if (mode === "saved")
       markup = empty(
-        saved.size ? "No upcoming saved events" : "Keep an event here",
+        saved.size ? "No upcoming saved events" : "Nothing saved yet",
         saved.size
-          ? "Saved events appear here while they’re on the campus calendar and still upcoming."
-          : "Use the bookmark beside a listing to save it on this device.",
+          ? "Events you saved have already happened."
+          : "Tap the bookmark on any event to keep it here.",
         "browse",
-        "Browse campus events",
+        "See all events",
       );
     else if (mode === "personal" && profile.interests.length)
       markup = empty(
         "No upcoming matches",
-        "Try a different interest or browse all upcoming events.",
+        "Nothing coming up for these topics. Try adding another.",
         "preferences",
-        "Edit interests",
+        "Change topics",
       );
     else
       markup = empty(
         "No upcoming listings",
-        "Check the campus calendar or refresh the board.",
+        "The campus calendar came back empty.",
         "retry",
-        "Refresh listings",
+        "Try again",
       );
   } else if (mode === "personal" && !profile.interests.length) {
     markup =
-      '<div class="prompt"><span>Choose interests to personalize these listings.</span><button class="text-action" data-action="preferences">Choose interests</button></div>' +
+      '<div class="prompt"><span>Pick a few topics and this tab shows what fits.</span><button class="text-action" data-action="preferences">Pick topics</button></div>' +
       markup;
   }
   records.innerHTML = markup;
@@ -462,10 +462,9 @@ function editPreferences() {
   requestBase = { ...draft, interests: [...draft.interests] };
   requestPrefix = "";
   show(
-    heading("Edit your interests") +
-      '<p class="dialog-intro">Tell us what you want to hear about, or choose topics below.</p>' +
-      '<form id="pref-form"><label class="field-label" for="request">In your own words</label><textarea id="request" rows="2" placeholder="Send me AI research talks and startup events weekly." aria-describedby="request-response"></textarea><p id="request-response" class="response" aria-live="polite"></p>' +
-      '<fieldset><legend>Campus interests</legend><div class="chips" id="interest-chips">' +
+    heading("Your topics") +
+      '<form id="pref-form"><label class="field-label" for="request">Type what you’re into</label><textarea id="request" rows="2" placeholder="AI talks and startup stuff, weekly" aria-describedby="request-response"></textarea><p id="request-response" class="response" aria-live="polite"></p>' +
+      '<fieldset><legend>Or tap topics</legend><div class="chips" id="interest-chips">' +
       INTERESTS.map(
         (t) =>
           '<button type="button" class="chip" data-interest="' +
@@ -477,7 +476,7 @@ function editPreferences() {
           "</button>",
       ).join("") +
       "</div></fieldset>" +
-      '<fieldset><legend>Email frequency</legend><div class="frequency">' +
+      '<fieldset><legend>Email me</legend><div class="frequency">' +
       ["daily", "weekly", "monthly"]
         .map(
           (f) =>
@@ -491,7 +490,7 @@ function editPreferences() {
         )
         .join("") +
       "</div></fieldset>" +
-      '<p class="helper">Preferences are saved on this device. Set up email delivery from your edition.</p><div class="dialog-actions"><button class="button primary" type="submit">Save preferences</button><button class="button" type="button" data-action="close">Cancel</button></div></form>',
+      '<p class="helper">Saved in this browser. The email is a separate sign-up.</p><div class="dialog-actions"><button class="button primary" type="submit">Save</button><button class="button" type="button" data-action="close">Cancel</button></div></form>',
   );
 }
 function updateDraft() {
@@ -508,7 +507,7 @@ function updateDraft() {
 // manual chip or frequency choice, only text typed later is read on top of it.
 let requestBase, requestPrefix, requestTimer;
 function describeDraft() {
-  return "Your " + draft.frequency + " edition will cover " + profileLabel(draft) + ".";
+  return cap(draft.frequency) + " email: " + profileLabel(draft) + ".";
 }
 function readRequest(final = false) {
   clearTimeout(requestTimer);
@@ -527,7 +526,7 @@ function readRequest(final = false) {
   const parsed = parsePreferences(text, requestBase);
   if (!parsed.recognized) {
     $("#request-response").textContent =
-      "I couldn’t match that yet. Try a topic such as workshops, or a frequency such as weekly.";
+      "Didn’t catch a topic there. Try something like “workshops” or “weekly”.";
     if (final) return false;
     return true;
   }
@@ -593,7 +592,6 @@ function eventDescription(event) {
 function detail(id) {
   const e = data.events.find((item) => item.id === id);
   if (!e) return;
-  const match = rankEvents([e], profile, dateNow())[0];
   show(
     heading(clean(e.title)) +
       '<p class="eyebrow">' +
@@ -616,9 +614,6 @@ function detail(id) {
       '<p class="event-desc">' +
       eventDescription(e) +
       "</p>" +
-      (match && profile.interests.length
-        ? '<p class="reason">' + safe(match.reason) + "</p>"
-        : "") +
       '<div class="dialog-actions"><a class="button primary" href="' +
       url(e.url) +
       '" target="_blank" rel="noopener">Event listing' +
@@ -656,7 +651,7 @@ function openFromLink() {
   if (data.events.some((item) => item.id === id)) detail(id);
   else {
     history.replaceState(null, "", location.pathname + location.search);
-    signal("That event is no longer on the campus calendar.");
+    signal("That event isn’t on the calendar anymore.");
   }
 }
 window.addEventListener("hashchange", openFromLink);
@@ -664,20 +659,20 @@ function subscription() {
   const site = currentSiteBase();
   const feed = getDigestFeedUrl(profile, site);
   show(
-    heading("Get the email edition") +
+    heading("Get it by email") +
       '<p class="dialog-intro">' +
       safe(cap(profile.frequency)) +
-      " picks for " +
+      ", up to five events: " +
       safe(profileLabel(profile)) +
       ".</p>" +
-      '<ol class="instruction-list"><li>Open your prefilled signup link below.</li><li>Enter your email at Blogtrottr and leave delivery on “As soon as possible.” Your feed sets the frequency.</li><li>Confirm the subscription in your inbox.</li></ol>' +
+      '<ol class="instruction-list"><li>Hit the button below. It opens Blogtrottr, a free email service, with your feed filled in.</li><li>Type your email and leave delivery on “As soon as possible”.</li><li>Click the confirmation link they send you.</li></ol>' +
       '<div class="dialog-actions"><a class="button primary" href="' +
       url(getSubscriptionUrl(profile, site)) +
-      '" target="_blank" rel="noopener">Continue to email signup' +
+      '" target="_blank" rel="noopener">Sign up on Blogtrottr' +
       glyph("external") +
-      '</a><button class="button" data-action="preferences">Edit preferences</button></div>' +
-      '<p class="helper delivery-note">Delivery is free and ad-supported. To change an existing subscription, confirm your new edition and use the unsubscribe link in the old one.</p>' +
-      '<label class="field-label" for="feed-url">Feed link for RSS readers or manual signup</label><div class="copy-input"><input id="feed-url" readonly value="' +
+      '</a><button class="button" data-action="preferences">Change topics</button></div>' +
+      '<p class="helper delivery-note">Blogtrottr is free but shows ads. Changing topics later means signing up again with the new link, then unsubscribing from the old email.</p>' +
+      '<label class="field-label" for="feed-url">RSS feed link</label><div class="copy-input"><input id="feed-url" readonly value="' +
       safe(feed) +
       '"><button class="button outline" data-action="copy">Copy link</button></div><p class="response" id="copy-result" role="status"></p>',
   );
@@ -687,13 +682,13 @@ function preview() {
     const message = loadFailed
       ? empty(
           "Calendar unavailable",
-          "Try loading the campus listings again.",
+          "Couldn’t reach the campus calendar.",
           "retry",
           "Try again",
         )
-      : '<p class="placeholder" role="status">Loading the latest campus listings…</p>';
+      : '<p class="placeholder" role="status">Loading events…</p>';
     show(
-      heading("Your email preview") +
+      heading("Email preview") +
         '<div id="pending-preview">' +
         message +
         "</div>",
@@ -702,12 +697,12 @@ function preview() {
   }
   const rows = pickEdition(data.events, profile, dateNow());
   show(
-    heading("Your email preview") +
-      '<p class="dialog-intro">A preview with the listings available now. Delivered editions use the listings available at publication.</p>' +
-      '<div class="paper-mail"><div class="eyebrow">Berkeley Bulletin · ' +
-      safe(cap(profile.frequency)) +
-      ' edition</div><h3 class="mail-head">Your picks</h3><p class="helper">' +
-      safe(profile.interests.join(" · ") || "All campus topics") +
+    heading("Email preview") +
+      '<p class="dialog-intro">Roughly what your next email would say, based on today’s listings.</p>' +
+      '<div class="paper-mail"><h3 class="mail-head">Your ' +
+      safe(profile.frequency) +
+      ' picks</h3><p class="helper">' +
+      safe(profileLabel(profile)) +
       "</p>" +
       (rows.length
         ? rows
@@ -732,9 +727,7 @@ function preview() {
                 safe(clean(displayLocation(e))) +
                 "</p>" +
                 (food ? '<p class="mail-food">🍴 ' + safe(food) + "</p>" : "") +
-                '<p class="mail-why">' +
-                safe(e.reason) +
-                "</p></div>"
+                "</div>"
               );
             })
             .join("")
@@ -742,7 +735,7 @@ function preview() {
       "</div>" +
       '<div class="dialog-actions"><button class="button primary" data-action="subscribe">' +
       glyph("mail") +
-      'Get this by email</button><button class="button" data-action="preferences">Edit interests</button></div>',
+      'Get it by email</button><button class="button" data-action="preferences">Change topics</button></div>',
   );
 }
 function about() {
@@ -759,9 +752,9 @@ function about() {
         .join("")
     : '<li><a href="https://events.berkeley.edu/">UC Berkeley Events</a></li>';
   show(
-    heading("Sources & credits") +
-      '<p class="dialog-intro">Berkeley Bulletin is the KPI Driven team’s Fall 2026 Codebase Ramp Up Program project. It is an independent student demo.</p>' +
-      '<p>We check Berkeley calendars daily, remove past events and rank matches to your interests. Use each event’s official listing for changes or registration.</p><ul class="source-list">' +
+    heading("About") +
+      '<p class="dialog-intro">A student project by the KPI Driven team (Codebase Fall 2026). Not affiliated with UC Berkeley.</p>' +
+      '<p>Every morning we pull the next five weeks from the campus calendar. Details change, so check the official listing before you go.</p><ul class="source-list">' +
       sources +
       "</ul>" +
       '<div class="credits helper">Built by KPI Driven. Set in DM Sans (SIL Open Font License). <a href="https://github.com/danielbao11/kpi-driven">Project repository</a>.</div>',
@@ -815,7 +808,7 @@ const actions = {
     }
     try {
       await navigator.clipboard.writeText(link);
-      signal("Event link copied.");
+      signal("Link copied.");
     } catch {
       signal("Copy this page’s address to share the event.");
     }
@@ -825,11 +818,11 @@ const actions = {
     try {
       await navigator.clipboard.writeText(field.value);
       $("#copy-result").textContent =
-        "Feed link copied. Paste it into Blogtrottr to subscribe.";
+        "Copied.";
     } catch {
       field.select();
       $("#copy-result").textContent =
-        "Link selected. Use your device’s Copy command.";
+        "Selected. Copy it from here.";
     }
   },
 };
@@ -927,8 +920,8 @@ document.addEventListener("submit", async (e) => {
   setMode("personal", true);
   signal(
     persisted
-      ? "Preferences saved. Your bulletin is ready."
-      : "Preferences updated for this visit.",
+      ? "Saved. Showing events for you."
+      : "Updated for this visit.",
   );
 });
 
@@ -1019,9 +1012,9 @@ async function initialize() {
     data = snapshot;
     ready = true;
     $("#source-info").textContent =
-      (data.cached ? "Showing saved listings from " : "Listings checked ") +
-      fmt(data.updatedAt, { month: "short", day: "numeric", year: "numeric" }) +
-      ". All times Pacific.";
+      (data.cached ? "Offline copy from " : "From the UC Berkeley Events calendar, updated ") +
+      fmt(data.updatedAt, { month: "short", day: "numeric" }) +
+      ". Times are Pacific.";
     if (document.hidden) render();
     else refreshClock();
     openFromLink();
@@ -1030,7 +1023,7 @@ async function initialize() {
     loadFailed = true;
     if (panel.open && $("#pending-preview")) preview();
     records.innerHTML = empty(
-      "Listings couldn’t load",
+      "Couldn’t load events",
       "Check your connection and try again.",
       "retry",
       "Try again",
