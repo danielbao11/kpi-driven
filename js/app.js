@@ -138,45 +138,37 @@ function foodNote(e) {
 }
 function eventRow(e, note = "") {
   const food = foodNote(e);
-  const marked = saved.has(e.id),
-    ctx = mode === "personal" && profile.interests.length;
-  const strongestTopic = [...(e.tags || [])].sort(
-    (a, b) => (e.topicWeights?.[b] || 0) - (e.topicWeights?.[a] || 0),
-  )[0];
-  const category = e.matchedInterests?.[0] || strongestTopic || "Campus event";
-  const time = note
+  const marked = saved.has(e.id);
+  // The left column answers "when" at a glance. Day headings carry the date,
+  // and the footer notes that times are Pacific.
+  const startedEarlier = dayKey(e.start) < dayKey(dateNow());
+  const when = e.allDay
     ? note
-    : e.allDay
-    ? "All day"
-    : fmt(e.start, { hour: "numeric", minute: "2-digit" }) + " PT";
+      ? "Daily"
+      : "All day"
+    : startedEarlier
+      ? "Since " + fmt(e.start, { month: "short", day: "numeric" })
+      : fmt(e.start, { hour: "numeric", minute: "2-digit" });
   return (
-    '<article class="record"><time class="date-slip" datetime="' +
+    '<article class="record"><time class="when" datetime="' +
     safe(e.start) +
-    '"><span>' +
-    fmt(e.start, { month: "short" }) +
-    "</span><strong>" +
-    fmt(e.start, { day: "numeric" }) +
-    "</strong></time>" +
-    '<div><div class="category">' +
-    safe(category) +
-    '</div><h4><button type="button" data-event="' +
+    '">' +
+    safe(when) +
+    "</time>" +
+    '<div><h4><button type="button" data-event="' +
     safe(e.id) +
     '">' +
     safe(clean(e.title)) +
     "</button></h4>" +
     '<div class="record-meta"><span>' +
-    glyph("clock") +
-    safe(time) +
-    "</span><span>" +
     glyph("pin") +
     safe(clean(displayLocation(e))) +
     "</span>" +
+    (note ? "<span>" + glyph("clock") + safe(note) + "</span>" : "") +
     (food
       ? '<span class="food-badge">' + glyph("food") + safe(food) + "</span>"
       : "") +
-    "</div>" +
-    (ctx ? '<p class="reason">' + safe(e.reason) + "</p>" : "") +
-    "</div>" +
+    "</div></div>" +
     '<div class="row-actions"><button type="button" class="row-save" aria-label="' +
     (marked ? "Unsave " : "Save ") +
     safe(clean(e.title)) +

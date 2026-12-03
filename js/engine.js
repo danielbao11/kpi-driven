@@ -257,13 +257,11 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   });
   if (interests.size) {
     // The score order above decides which cross-listing survives. Present
-    // matches day by day so dates read in order, strongest first within a day.
-    const days = new Map(unique.map((event) => [event, localDate(event.start)]));
+    // matches in time order, as the board's time column reads.
     return unique.sort(
       (a, b) =>
-        days.get(a).localeCompare(days.get(b)) ||
-        b.score - a.score ||
         Date.parse(a.start) - Date.parse(b.start) ||
+        b.score - a.score ||
         a.title.localeCompare(b.title),
     );
   }

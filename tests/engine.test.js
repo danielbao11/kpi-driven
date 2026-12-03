@@ -132,9 +132,13 @@ test("ranking uses source evidence and excludes unrelated, malformed and expired
   const ranked = rankEvents(listings, { interests: ["Research"] }, morning);
   assert.deepEqual(
     ranked.map((e) => e.title),
-    ["Ongoing program", "Journal club", "Reading circle"],
+    ["Ongoing program", "Reading circle", "Journal club"],
   );
-  assert.equal(ranked[1].start, "2027-01-31T11:00:00-08:00");
+  // Only the nearest occurrence of the repeated journal club is listed.
+  assert.equal(
+    ranked.find((e) => e.title === "Journal club").start,
+    "2027-01-31T11:00:00-08:00",
+  );
   assert.match(ranked[0].reason, /seminar/);
 });
 
@@ -302,7 +306,7 @@ test("placeholder venues point to the official listing while real venues are kep
   );
 });
 
-test("For you lists matches by day and editions keep their strongest picks in date order", () => {
+test("For you lists matches in time order and editions keep their strongest picks in date order", () => {
   const strong = { tags: ["Research", "Careers"], topicWeights: { Research: 3, Careers: 3 } };
   const weak = { tags: ["Research"], topicWeights: { Research: 1 } };
   const listings = [
@@ -314,7 +318,7 @@ test("For you lists matches by day and editions keep their strongest picks in da
   const profile = { interests: ["Research", "Careers"] };
   assert.deepEqual(
     rankEvents(listings, profile, morning).map((e) => e.title),
-    ["Strong today", "Weak today", "Weak tomorrow", "Strong next week"],
+    ["Weak today", "Strong today", "Weak tomorrow", "Strong next week"],
   );
   assert.deepEqual(
     pickEdition(listings, profile, morning, 2).map((e) => e.title),
