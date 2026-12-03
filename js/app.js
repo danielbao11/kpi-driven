@@ -123,14 +123,16 @@ function empty(title, text, action = "", label = "") {
     "</div>"
   );
 }
-function eventRow(e) {
+function eventRow(e, note = "") {
   const marked = saved.has(e.id),
     ctx = mode === "personal" && profile.interests.length;
   const strongestTopic = [...(e.tags || [])].sort(
     (a, b) => (e.topicWeights?.[b] || 0) - (e.topicWeights?.[a] || 0),
   )[0];
   const category = e.matchedInterests?.[0] || strongestTopic || "Campus event";
-  const time = e.allDay
+  const time = note
+    ? note
+    : e.allDay
     ? "All day"
     : fmt(e.start, { hour: "numeric", minute: "2-digit" }) + " PT";
   return (
@@ -143,11 +145,11 @@ function eventRow(e) {
     "</strong></time>" +
     '<div><div class="category">' +
     safe(category) +
-    '</div><h3><button type="button" data-event="' +
+    '</div><h4><button type="button" data-event="' +
     safe(e.id) +
     '">' +
     safe(clean(e.title)) +
-    "</button></h3>" +
+    "</button></h4>" +
     '<div class="record-meta"><span>' +
     glyph("clock") +
     safe(time) +
@@ -170,6 +172,64 @@ function eventRow(e) {
     glyph("bookmark") +
     "</button></article>"
   );
+}
+// Exhibits are published as one all-day record per day. Gather them in a
+// single collapsible strip so they do not fill the top of every day.
+let ongoingOpen = false;
+let recurring = { source: null, lastDay: new Map() };
+function recurringExhibits() {
+  if (recurring.source === data.events) return recurring.lastDay;
+  const days = new Map();
+  const lastDay = new Map();
+  for (const e of data.events) {
+    if (!e.allDay) continue;
+    const set = days.get(e.title) || new Set();
+    set.add(dayKey(e.start));
+    days.set(e.title, set);
+    const end = e.end ? Date.parse(e.end) - 1 : Date.parse(e.start);
+    if (!(lastDay.get(e.title) >= end)) lastDay.set(e.title, end);
+  }
+  for (const [title, set] of days) if (set.size < 2) lastDay.delete(title);
+  recurring = { source: data.events, lastDay };
+  return lastDay;
+}
+const isoDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Los_Angeles",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+const dayKey = (value) => isoDay.format(new Date(value));
+function nextDayKey(key) {
+  const date = new Date(key + "T12:00:00Z");
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+function dayHeading(key, todayKey, tomorrowKey, sample) {
+  const label =
+    key < todayKey
+      ? "Happening now"
+      : key === todayKey
+        ? "Today"
+        : key === tomorrowKey
+          ? "Tomorrow"
+          : fmt(sample, { weekday: "long", month: "short", day: "numeric" });
+  return '<h3 class="day-head">' + safe(label) + "</h3>";
+}
+function withDayHeadings(rows, now) {
+  const todayKey = dayKey(now);
+  const tomorrowKey = nextDayKey(todayKey);
+  let previous = "";
+  return rows
+    .map((e) => {
+      let key = dayKey(e.start);
+      if (key < todayKey) key = "0";
+      const heading =
+        key === previous ? "" : dayHeading(key, todayKey, tomorrowKey, e.start);
+      previous = key;
+      return heading + eventRow(e);
+    })
+    .join("");
 }
 function render() {
   if (!ready) return;
@@ -216,9 +276,37 @@ function render() {
     : "";
   $("#list-title").textContent =
     mode === "saved" ? "Saved events" : "The bulletin board";
+  const lastDay = mode === "saved" ? new Map() : recurringExhibits();
+  const ongoing = rows.filter((e) => e.allDay && lastDay.has(e.title));
+  const listed = ongoing.length ? rows.filter((e) => !ongoing.includes(e)) : rows;
   $("#results-summary").textContent =
-    rows.length + " upcoming " + (rows.length === 1 ? "event" : "events");
-  let markup = rows.slice(0, limit).map(eventRow).join("");
+    listed.length +
+    " upcoming " +
+    (listed.length === 1 ? "event" : "events") +
+    (ongoing.length ? " and " + ongoing.length + " ongoing" : "");
+  let markup = withDayHeadings(listed.slice(0, limit), now);
+  if (ongoing.length) {
+    const strip =
+      '<details class="ongoing"' +
+      (ongoingOpen || search || topic ? " open" : "") +
+      "><summary>" +
+      glyph("library") +
+      "<span>Ongoing exhibits</span><span class=\"ongoing-count\">" +
+      ongoing.length +
+      " open daily</span>" +
+      glyph("chevron") +
+      "</summary>" +
+      ongoing
+        .map((e) =>
+          eventRow(
+            e,
+            "Daily through " + fmt(lastDay.get(e.title), { month: "short", day: "numeric" }),
+          ),
+        )
+        .join("") +
+      "</details>";
+    markup = strip + markup;
+  }
   if (!rows.length) {
     if (search || topic)
       markup = empty(
@@ -258,8 +346,15 @@ function render() {
   records.innerHTML = markup;
   records.setAttribute("aria-busy", "false");
   mountIcons(records);
-  $("#more").hidden = rows.length <= limit;
+  $("#more").hidden = listed.length <= limit;
 }
+records.addEventListener(
+  "toggle",
+  (event) => {
+    if (event.target.matches(".ongoing")) ongoingOpen = event.target.open;
+  },
+  true,
+);
 function show(markup) {
   content.innerHTML = markup;
   mountIcons(content);
@@ -693,7 +788,7 @@ $("#more").addEventListener("click", () => {
   const shown = limit;
   limit += 7;
   render();
-  const row = records.querySelectorAll(".record")[shown];
+  const row = records.querySelectorAll(":scope > .record")[shown];
   row?.querySelector("[data-event]")?.focus({ preventScroll: true });
 });
 // Restore settings independently of the calendar. Slow networks must not

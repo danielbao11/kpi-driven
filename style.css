@@ -99,6 +99,7 @@ i[data-icon] {
 h1,
 h2,
 h3,
+h4,
 p,
 figure,
 dl,
@@ -107,7 +108,8 @@ dd {
 }
 h1,
 h2,
-h3 {
+h3,
+h4 {
   font-family: var(--serif);
   font-weight: 400;
 }
@@ -469,6 +471,48 @@ button:hover {
   padding: 21px 0;
   border-bottom: 1px solid var(--line);
 }
+.day-head {
+  font: 500 12px/1.45 var(--mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: var(--red);
+  padding: 22px 0 2px;
+}
+.ongoing {
+  border-bottom: 1px solid var(--line);
+}
+.ongoing summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ongoing summary::-webkit-details-marker {
+  display: none;
+}
+.ongoing summary svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+.ongoing-count {
+  color: var(--muted);
+  font-weight: 400;
+  margin-right: auto;
+}
+.ongoing summary i:last-child {
+  transition: transform 0.15s;
+}
+.ongoing[open] summary i:last-child {
+  transform: rotate(180deg);
+}
+.ongoing .record:last-child {
+  border-bottom: 0;
+}
 .date-slip {
   display: flex;
   flex-direction: column;
@@ -496,19 +540,19 @@ button:hover {
   letter-spacing: 0.075em;
   margin-bottom: 4px;
 }
-.record h3 {
+.record h4 {
   font-size: clamp(23px, 2vw, 30px);
   line-height: 1.1;
   letter-spacing: -0.022em;
   overflow-wrap: anywhere;
 }
-.record h3 button {
+.record h4 button {
   font: inherit;
   letter-spacing: inherit;
   text-align: left;
   padding: 0;
 }
-.record h3 button:hover {
+.record h4 button:hover {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
@@ -1138,7 +1182,7 @@ fieldset legend {
   .date-slip {
     min-height: 58px;
   }
-  .record h3 {
+  .record h4 {
     font-size: 25px;
   }
   .row-save {
