@@ -27,7 +27,7 @@ Requires Python 3.9+ to serve or refresh listings and Node.js 22+ to generate RS
 python3 -m http.server 8080
 ```
 
-Open http://localhost:8080. Run `npm test` for the ranking, preference, calendar and newsletter scheduling regression tests. To refresh the bundled calendar or build email feeds, run the following from the repository root.
+Open http://localhost:8080. Run `npm test` for the ranking, preference, calendar, newsletter scheduling and calendar importer regression tests. To refresh the bundled calendar or build email feeds, run the following from the repository root.
 
 ```sh
 python3 scripts/refresh_events.py
