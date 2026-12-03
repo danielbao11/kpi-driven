@@ -585,12 +585,7 @@ const actions = {
   },
 };
 document.addEventListener("click", async (event) => {
-  if (event.target.matches('input[name="frequency"]') && draft) {
-    applyPendingTextBeforeChoice();
-    draft.frequency = event.target.value;
-    summarizeManualChoice();
-    return;
-  }
+  // Frequency radios are handled by the change listener below.
   const b = event.target.closest("button,a");
   if (!b) return;
   if (b.hasAttribute("data-action")) {
