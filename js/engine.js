@@ -319,8 +319,13 @@ const time = new Intl.DateTimeFormat("en-US", {
 const placeholderVenue =
   /^(?:other campus location\b.*|.*\bsee (?:the )?event description\b.*|please register to receive\b.*|tba|tbd|to be (?:announced|determined))$/i;
 
+// Everything here is in Berkeley, so a trailing city, ZIP and country only
+// lengthens the line. Calendar exports keep the full address.
+const citySuffix =
+  /,?\s*Berkeley,?\s*(?:CA|California)(?:\s+\d{5}(?:-\d{4})?)?(?:,?\s*(?:USA|United States))?\s*$/i;
+
 export function displayLocation(event) {
-  const raw = (event.location || "").trim();
+  const raw = (event.location || "").trim().replace(citySuffix, "");
   if (placeholderVenue.test(raw)) return "See event listing";
   const link = raw.match(/https?:\/\/\S+/i);
   if (!link) return raw || "See event listing";

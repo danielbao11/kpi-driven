@@ -285,6 +285,18 @@ test("placeholder venues point to the official listing while real venues are kep
     assert.equal(displayLocation({ location }), "See event listing");
   assert.equal(displayLocation({ location: "Soda Hall" }), "Soda Hall");
   assert.equal(
+    displayLocation({
+      location:
+        "Room 1102 Berkeley Way West, 2121 Berkeley Way, Berkeley, CA 94704, USA",
+    }),
+    "Room 1102 Berkeley Way West, 2121 Berkeley Way",
+  );
+  assert.equal(
+    displayLocation({ location: "2121 Allston Way, Berkeley, CA 94720" }),
+    "2121 Allston Way",
+  );
+  assert.equal(displayLocation({ location: "Berkeley Way West" }), "Berkeley Way West");
+  assert.equal(
     displayLocation({ location: "210 South Hall and online" }),
     "210 South Hall and online",
   );
