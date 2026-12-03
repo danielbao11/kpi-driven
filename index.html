@@ -29,6 +29,7 @@
         >
         <nav aria-label="Main navigation">
           <a class="nav-item active" href="#listings" data-browse>Bulletin</a>
+          <a class="nav-item" href="#about" data-about>About</a>
           <button
             type="button"
             class="nav-item theme-toggle"
@@ -48,7 +49,7 @@
         </nav>
       </div>
     </header>
-    <main class="wrap">
+    <main class="wrap" id="board-page">
       <section class="hero" aria-labelledby="hero-heading">
         <h1 id="hero-heading">Upcoming in Berkeley</h1>
         <p>Stay up to date on talks, workshops, and free food around campus.</p>
@@ -143,11 +144,47 @@
         </aside>
       </div>
     </main>
+    <main class="wrap about-page" id="about-page" hidden>
+      <h1 tabindex="-1" id="about-title">About</h1>
+      <p class="about-lede">
+        Designed and built by Daniel, Irene, Paul and Kate as our newbie
+        project for Codebase’s Fall 2026 Ramp Up Program.
+      </p>
+      <p>
+        We made it because we wanted one place to keep up with everything
+        Berkeley has going on. Talks, workshops, performances, free food:
+        there’s a lot, and most of it is easy to miss. You can only take
+        advantage of what this school has to offer if you know what’s coming
+        up.
+      </p>
+      <h2>How it works</h2>
+      <p>
+        Every morning the site pulls the next five weeks of events from the
+        <a href="https://events.berkeley.edu/" target="_blank" rel="noopener"
+          >UC Berkeley Events</a
+        >
+        calendar. Pick your topics to see what fits you, save events to this
+        browser, or get a short email as often as you like. Details can
+        change, so check the official listing before you go.
+      </p>
+      <h2>The fine print</h2>
+      <p>
+        A student project, not affiliated with UC Berkeley. Set in DM Sans.
+        The code is on
+        <a
+          href="https://github.com/danielbao11/kpi-driven"
+          target="_blank"
+          rel="noopener"
+          >GitHub</a
+        >.
+      </p>
+      <a class="button primary about-back" href="#listings" data-browse
+        >See what’s coming up</a
+      >
+    </main>
     <footer class="wrap">
       <span>Berkeley Bulletin · a KPI Driven project</span
-      ><button class="footer-link" data-action="about">
-        About
-      </button>
+      ><a class="footer-link" href="#about">About</a>
     </footer>
     <dialog id="panel" aria-labelledby="panel-title">
       <div class="dialog-wrap">

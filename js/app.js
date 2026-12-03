@@ -101,6 +101,10 @@ function syncEdition() {
     : "Pick your topics";
 }
 function setMode(next, scroll = false) {
+  if (location.hash === "#about") {
+    history.replaceState(null, "", location.pathname + location.search);
+    showPage();
+  }
   navigationChanged = true;
   mode = next;
   limit = 7;
@@ -335,8 +339,7 @@ function render() {
       : rankEvents(candidates, activeProfile, now);
   for (const button of document.querySelectorAll("[data-mode]"))
     button.setAttribute("aria-pressed", button.dataset.mode === mode);
-  $("[data-action=saved]").classList.toggle("active", mode === "saved");
-  $("[data-browse]").classList.toggle("active", mode !== "saved");
+  markNavigation();
   $("#saved-count").textContent = upcomingSaved.length
     ? " (" + upcomingSaved.length + ")"
     : "";
@@ -634,12 +637,10 @@ function detail(id) {
 }
 // A shared link such as /#event=<id> opens that event once listings load.
 function openFromLink() {
-  // The email footer links to #preferences, and #about opens the About panel.
-  const panels = { "#preferences": editPreferences, "#about": about };
-  if (panels[location.hash]) {
-    const open = panels[location.hash];
+  // The email footer links to #preferences.
+  if (location.hash === "#preferences") {
     history.replaceState(null, "", location.pathname + location.search);
-    settingsReady.then(open);
+    settingsReady.then(editPreferences);
     return;
   }
   const match = location.hash.match(/^#event=(.+)$/);
@@ -657,6 +658,34 @@ function openFromLink() {
   }
 }
 window.addEventListener("hashchange", openFromLink);
+
+// About is its own page at #about. Every other address shows the board.
+function showPage() {
+  const about = location.hash === "#about";
+  const wasAbout = !$("#about-page").hidden;
+  $("#board-page").hidden = about;
+  $("#about-page").hidden = !about;
+  document.title = about
+    ? "About · Berkeley Bulletin"
+    : "Berkeley Bulletin · Campus events";
+  markNavigation();
+  if (about && !wasAbout) {
+    window.scrollTo({ top: 0 });
+    $("#about-title").focus({ preventScroll: true });
+  }
+}
+function markNavigation() {
+  const about = !$("#about-page").hidden;
+  const browse = $("[data-browse]");
+  const aboutLink = $("[data-about]");
+  browse.classList.toggle("active", !about && mode !== "saved");
+  $("[data-action=saved]").classList.toggle("active", !about && mode === "saved");
+  aboutLink.classList.toggle("active", about);
+  if (about) aboutLink.setAttribute("aria-current", "page");
+  else aboutLink.removeAttribute("aria-current");
+}
+window.addEventListener("hashchange", showPage);
+showPage();
 function subscription() {
   const site = currentSiteBase();
   const feed = getDigestFeedUrl(profile, site);
@@ -740,35 +769,10 @@ function preview() {
       'Get it by email</button><button class="button" data-action="preferences">Change topics</button></div>',
   );
 }
-function about() {
-  const sources = data.sources.length
-    ? data.sources
-        .map(
-          (s) =>
-            '<li><a href="' +
-            url(s.url) +
-            '" target="_blank" rel="noopener">' +
-            safe(clean(s.name)) +
-            "</a></li>",
-        )
-        .join("")
-    : '<li><a href="https://events.berkeley.edu/">UC Berkeley Events</a></li>';
-  show(
-    heading("About") +
-      '<p class="dialog-intro">Designed and built by Daniel, Irene, Paul and Kate as our newbie project for Codebase’s Fall 2026 Ramp Up Program.</p>' +
-      '<div class="about-copy"><p>We made it because we wanted one place to keep up with everything Berkeley has going on. Talks, workshops, performances, free food: there’s a lot, and most of it is easy to miss. You can only take advantage of what this school has to offer if you know what’s coming up.</p>' +
-      '<p>Every morning the site pulls the next five weeks of events from the campus calendar. Pick your topics to see what fits you, or get them by email. Details can change, so check the official listing before you go.</p></div>' +
-      '<h3 class="about-head">Where the events come from</h3><ul class="source-list">' +
-      sources +
-      "</ul>" +
-      '<div class="credits helper">A student project, not affiliated with UC Berkeley. Set in DM Sans. <a href="https://github.com/danielbao11/kpi-driven" target="_blank" rel="noopener">Project code on GitHub</a>.</div>',
-  );
-}
 const actions = {
   preferences: editPreferences,
   preview,
   subscribe: subscription,
-  about,
   close: () => panel.close(),
   browse: () => setMode("all", true),
   saved: () => setMode("saved", true),

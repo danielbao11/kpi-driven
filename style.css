@@ -823,12 +823,35 @@ fieldset legend {
 .instruction-list li {
   padding: 3px 0;
 }
-.about-copy p + p {
-  margin-top: 12px;
+.about-page {
+  max-width: 680px;
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) 0 64px;
+  font-size: 17px;
+  line-height: 1.6;
 }
-.about-head {
-  font-size: 15px;
-  margin: 22px 0 4px;
+.about-page h1 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  margin-bottom: 14px;
+}
+.about-page h1:focus {
+  outline: none;
+}
+.about-page h2 {
+  font-size: 19px;
+  margin: 32px 0 8px;
+}
+.about-page p + p {
+  margin-top: 14px;
+}
+.about-lede {
+  font-size: 19px;
+  color: var(--ink-soft);
+}
+.about-back {
+  margin-top: 32px;
 }
 .source-list {
   overflow-wrap: anywhere;
@@ -950,7 +973,8 @@ fieldset legend {
   .top nav {
     gap: 6px;
   }
-  .nav-item[data-browse] {
+  .nav-item[data-browse],
+  .nav-item[data-about] {
     display: none;
   }
   .top-inner {
