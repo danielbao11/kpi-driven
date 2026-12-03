@@ -16,7 +16,11 @@ import {
   updateSavedId,
   subscribeSavedIds,
 } from "./database.js";
-import { getDigestFeedUrl, getSubscriptionUrl } from "./mail.js";
+import {
+  currentSiteBase,
+  getDigestFeedUrl,
+  getSubscriptionUrl,
+} from "./mail.js";
 import { downloadCalendar } from "./calendar-file.js";
 import { mountIcons } from "./icons.js";
 
@@ -548,7 +552,8 @@ function detail(id) {
   );
 }
 function subscription() {
-  const feed = getDigestFeedUrl(profile);
+  const site = currentSiteBase();
+  const feed = getDigestFeedUrl(profile, site);
   show(
     heading("Get the email edition") +
       '<p class="dialog-intro">' +
@@ -558,7 +563,7 @@ function subscription() {
       ".</p>" +
       '<ol class="instruction-list"><li>Open your prefilled signup link below.</li><li>Enter your email at Blogtrottr and leave delivery on “As soon as possible.” Your feed sets the frequency.</li><li>Confirm the subscription in your inbox.</li></ol>' +
       '<div class="dialog-actions"><a class="button primary" href="' +
-      url(getSubscriptionUrl(profile)) +
+      url(getSubscriptionUrl(profile, site)) +
       '" target="_blank" rel="noopener">Continue to email signup' +
       glyph("external") +
       '</a><button class="button" data-action="preferences">Edit preferences</button></div>' +

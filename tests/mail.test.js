@@ -154,3 +154,19 @@ test("archived cross-listings lose only the later verified row", async (t) => {
   publish();
   assert.deepEqual((await readArchive()).editions, expected);
 });
+
+test("the deployed site builds feed links from its own address", async () => {
+  const { currentSiteBase, getDigestFeedUrl, SITE_URL } = await import(
+    "../js/mail.js"
+  );
+  const renamed = currentSiteBase({
+    href: "https://danielbao11.github.io/the-berkeley-bulletin/index.html",
+  });
+  assert.equal(renamed, "https://danielbao11.github.io/the-berkeley-bulletin/");
+  assert.equal(
+    getDigestFeedUrl({ interests: [], frequency: "daily" }, renamed),
+    "https://danielbao11.github.io/the-berkeley-bulletin/feeds/daily/campus.xml",
+  );
+  assert.equal(currentSiteBase({ href: "http://localhost:8080/" }), SITE_URL);
+  assert.equal(currentSiteBase(undefined), SITE_URL);
+});
