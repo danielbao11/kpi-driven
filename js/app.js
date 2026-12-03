@@ -634,10 +634,12 @@ function detail(id) {
 }
 // A shared link such as /#event=<id> opens that event once listings load.
 function openFromLink() {
-  // The email footer links to #preferences.
-  if (location.hash === "#preferences") {
+  // The email footer links to #preferences, and #about opens the About panel.
+  const panels = { "#preferences": editPreferences, "#about": about };
+  if (panels[location.hash]) {
+    const open = panels[location.hash];
     history.replaceState(null, "", location.pathname + location.search);
-    settingsReady.then(editPreferences);
+    settingsReady.then(open);
     return;
   }
   const match = location.hash.match(/^#event=(.+)$/);
@@ -753,11 +755,13 @@ function about() {
     : '<li><a href="https://events.berkeley.edu/">UC Berkeley Events</a></li>';
   show(
     heading("About") +
-      '<p class="dialog-intro">A student project by the KPI Driven team (Codebase Fall 2026). Not affiliated with UC Berkeley.</p>' +
-      '<p>Every morning we pull the next five weeks from the campus calendar. Details change, so check the official listing before you go.</p><ul class="source-list">' +
+      '<p class="dialog-intro">Designed and built by Daniel, Irene, Paul and Kate as our newbie project for Codebase’s Fall 2026 Ramp Up Program.</p>' +
+      '<div class="about-copy"><p>We made it because we wanted one place to keep up with everything Berkeley has going on. Talks, workshops, performances, free food: there’s a lot, and most of it is easy to miss. You can only take advantage of what this school has to offer if you know what’s coming up.</p>' +
+      '<p>Every morning the site pulls the next five weeks of events from the campus calendar. Pick your topics to see what fits you, or get them by email. Details can change, so check the official listing before you go.</p></div>' +
+      '<h3 class="about-head">Where the events come from</h3><ul class="source-list">' +
       sources +
       "</ul>" +
-      '<div class="credits helper">Built by KPI Driven. Set in DM Sans (SIL Open Font License). <a href="https://github.com/danielbao11/kpi-driven">Project repository</a>.</div>',
+      '<div class="credits helper">A student project, not affiliated with UC Berkeley. Set in DM Sans. <a href="https://github.com/danielbao11/kpi-driven" target="_blank" rel="noopener">Project code on GitHub</a>.</div>',
   );
 }
 const actions = {

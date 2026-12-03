@@ -39,4 +39,4 @@ node scripts/mail-feeds.mjs --out _site/feeds
 
 ## Credits
 
-DM Sans is bundled with its SIL Open Font License in the assets directory. This is an independent student project.
+Designed and built by Daniel, Irene, Paul and Kate for Codebase’s Fall 2026 Ramp Up Program. DM Sans is bundled with its SIL Open Font License in the assets directory. This is an independent student project, not affiliated with UC Berkeley.

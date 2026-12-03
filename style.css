@@ -823,6 +823,13 @@ fieldset legend {
 .instruction-list li {
   padding: 3px 0;
 }
+.about-copy p + p {
+  margin-top: 12px;
+}
+.about-head {
+  font-size: 15px;
+  margin: 22px 0 4px;
+}
 .source-list {
   overflow-wrap: anywhere;
   line-height: 1.6;
