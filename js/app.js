@@ -1119,3 +1119,9 @@ async function initialize() {
   }
 }
 initialize();
+
+// Home-screen installs open instantly and keep working offline.
+if ("serviceWorker" in navigator && window.isSecureContext)
+  navigator.serviceWorker.register("./sw.js").catch(() => {
+    /* The site works the same without it. */
+  });
