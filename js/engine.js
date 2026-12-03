@@ -20,7 +20,8 @@ const LA = "America/Los_Angeles";
 const cadence =
   /\b(daily|every day|each day|once a day|weekly|every week|each week|once a week|monthly|every month|each month|once a month)\b/gi;
 // A negative verb can govern several topics until the user adds a new clause.
-const negativeVerb = String.raw`(?:don['’]t|do not) (?:want|send|show|include|recommend|add|give|like)(?: me)?|no longer|not interested in|not into|without|remove|exclude|avoid|skip|drop|except|no|not`;
+// "Everything but X" excludes X, and hedges such as "not sure" negate nothing.
+const negativeVerb = String.raw`(?:don['’]t|do not) (?:want|send|show|include|recommend|add|give|like)(?: me)?|(?:everything|anything|all) but|nothing (?:about|on|related to|for)|none of|no more|no longer|not interested in|not into|without|remove|exclude|avoid|skip|drop|except|no|not(?! sure\b| certain\b)`;
 const actions = new RegExp(
   String.raw`\b(${negativeVerb}|add|include|keep|also want|interested in|but|instead add)\b|[.;!?]`,
   "gi",

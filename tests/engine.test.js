@@ -72,6 +72,27 @@ test("negative delivery requests do not activate excluded topics or cadences", (
   );
 });
 
+test("exclusion phrasing removes topics and hedges do not", () => {
+  const existing = { interests: ["Careers", "Workshops"], frequency: "weekly" };
+  assert.deepEqual(
+    parsePreferences("Everything but workshops", existing).interests,
+    ["Careers"],
+  );
+  assert.deepEqual(
+    parsePreferences("Art and music, nothing about careers", existing)
+      .interests,
+    ["Arts & culture", "Workshops"],
+  );
+  assert.deepEqual(
+    parsePreferences("No more careers, add research", existing).interests,
+    ["Research", "Workshops"],
+  );
+  assert.deepEqual(
+    parsePreferences("Not sure, maybe AI", existing).interests,
+    ["AI & technology", "Careers", "Workshops"],
+  );
+});
+
 test("an event ends at the precise exclusive end time; an unknown-duration event is current at its start", () => {
   const ongoing = event("Sample session", morning, {
     end: "2027-01-31T10:00:00-08:00",
