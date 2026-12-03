@@ -444,10 +444,12 @@ const heading = (t) =>
   "</h2>";
 function editPreferences() {
   draft = { interests: [...profile.interests], frequency: profile.frequency };
+  requestBase = { ...draft, interests: [...draft.interests] };
+  requestPrefix = "";
   show(
     heading("Edit your interests") +
       '<p class="dialog-intro">Tell us what you want to hear about, or choose topics below.</p>' +
-      '<form id="pref-form"><label class="field-label" for="request">In your own words</label><textarea id="request" rows="2" placeholder="Send me AI research talks and startup events weekly."></textarea><button type="button" class="interpret" data-action="apply-request">Apply request</button><p id="request-response" class="response" aria-live="polite"></p>' +
+      '<form id="pref-form"><label class="field-label" for="request">In your own words</label><textarea id="request" rows="2" placeholder="Send me AI research talks and startup events weekly." aria-describedby="request-response"></textarea><p id="request-response" class="response" aria-live="polite"></p>' +
       '<fieldset><legend>Campus interests</legend><div class="chips" id="interest-chips">' +
       INTERESTS.map(
         (t) =>
@@ -486,51 +488,52 @@ function updateDraft() {
   for (const r of content.querySelectorAll("[name=frequency]"))
     r.checked = draft.frequency === r.value;
 }
-function applyPendingTextBeforeChoice() {
+// The typed request is read as the student types. It applies to the
+// selection as it stood before typing, so retyping never compounds. After a
+// manual chip or frequency choice, only text typed later is read on top of it.
+let requestBase, requestPrefix, requestTimer;
+function describeDraft() {
+  return "Your " + draft.frequency + " edition will cover " + profileLabel(draft) + ".";
+}
+function readRequest(final = false) {
+  clearTimeout(requestTimer);
   const field = $("#request");
-  const text = field.value.trim();
-  if (!text || text === field.dataset.applied) return;
-  const parsed = parsePreferences(text, draft);
-  if (parsed.recognized)
-    draft = { interests: parsed.interests, frequency: parsed.frequency };
-  // The controls are authoritative after a student makes a later manual choice.
-  field.dataset.applied = text;
-}
-function summarizeManualChoice() {
-  updateDraft();
-  if ($("#request").value.trim()) {
-    $("#request-response").textContent =
-      "Your " +
-      draft.frequency +
-      " edition will cover " +
-      profileLabel(draft) +
-      ".";
-  }
-}
-function applyRequest() {
-  const text = $("#request").value.trim();
+  if (!field || !requestBase) return true;
+  const full = field.value.trim();
+  const text = full.startsWith(requestPrefix)
+    ? full.slice(requestPrefix.length).trim()
+    : full;
   if (!text) {
-    $("#request-response").textContent =
-      "Enter a request, or choose topics below.";
-    return false;
+    draft = { ...requestBase, interests: [...requestBase.interests] };
+    updateDraft();
+    $("#request-response").textContent = full ? describeDraft() : "";
+    return true;
   }
-  const parsed = parsePreferences(text, draft);
+  const parsed = parsePreferences(text, requestBase);
   if (!parsed.recognized) {
     $("#request-response").textContent =
-      "I couldn’t match that request. Try a topic below, such as workshops, or a frequency such as weekly.";
-    return false;
+      "I couldn’t match that yet. Try a topic such as workshops, or a frequency such as weekly.";
+    if (final) return false;
+    return true;
   }
   draft = { interests: parsed.interests, frequency: parsed.frequency };
   updateDraft();
-  $("#request-response").textContent =
-    "Your " +
-    draft.frequency +
-    " edition will cover " +
-    profileLabel(draft) +
-    ".";
-  $("#request").dataset.applied = text;
+  $("#request-response").textContent = describeDraft();
   return true;
 }
+function manualChoice(change) {
+  readRequest();
+  change();
+  updateDraft();
+  requestBase = { ...draft, interests: [...draft.interests] };
+  requestPrefix = $("#request").value.trim();
+  if (requestPrefix) $("#request-response").textContent = describeDraft();
+}
+document.addEventListener("input", (event) => {
+  if (event.target.id !== "request") return;
+  clearTimeout(requestTimer);
+  requestTimer = setTimeout(readRequest, 250);
+});
 // Calendar descriptions sometimes include a public meeting link as a long
 // unbroken line. Keep the organizer's text and make that link usable on a phone.
 function eventDescription(event) {
@@ -751,7 +754,6 @@ const actions = {
       render();
     }
   },
-  "apply-request": applyRequest,
   share: async () => {
     const title = $("#panel-title")?.textContent || "Berkeley Bulletin";
     const link = location.href;
@@ -815,12 +817,12 @@ document.addEventListener("click", async (event) => {
   if (b.dataset.interest) {
     const topic = b.dataset.interest;
     const selected = b.getAttribute("aria-pressed") !== "true";
-    applyPendingTextBeforeChoice();
-    const topics = new Set(draft.interests);
-    if (selected) topics.add(topic);
-    else topics.delete(topic);
-    draft.interests = INTERESTS.filter((t) => topics.has(t));
-    summarizeManualChoice();
+    manualChoice(() => {
+      const topics = new Set(draft.interests);
+      if (selected) topics.add(topic);
+      else topics.delete(topic);
+      draft.interests = INTERESTS.filter((t) => topics.has(t));
+    });
     return;
   }
   if (b.dataset.save) {
@@ -847,21 +849,17 @@ document.addEventListener("click", async (event) => {
 });
 document.addEventListener("change", (e) => {
   if (e.target.name === "frequency" && draft) {
-    applyPendingTextBeforeChoice();
-    draft.frequency = e.target.value;
-    summarizeManualChoice();
+    const frequency = e.target.value;
+    manualChoice(() => {
+      draft.frequency = frequency;
+    });
   }
 });
 document.addEventListener("submit", async (e) => {
   if (e.target.id !== "pref-form") return;
   e.preventDefault();
-  const input = $("#request");
-  if (
-    input.value.trim() &&
-    input.value.trim() !== input.dataset.applied &&
-    !applyRequest()
-  ) {
-    input.focus();
+  if (!readRequest(true)) {
+    $("#request").focus();
     return;
   }
   profile = {

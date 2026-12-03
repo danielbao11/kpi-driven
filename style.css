@@ -859,15 +859,6 @@ fieldset legend {
   margin-top: 18px;
   gap: 9px;
 }
-.interpret {
-  margin-top: 7px;
-  border: 1px solid #a6b5a3;
-  border-radius: 4px;
-  padding: 7px 12px;
-  font-size: 13px;
-  min-height: 36px;
-  background: #f0f3e8;
-}
 .helper {
   font-size: 13px;
   color: var(--muted);
