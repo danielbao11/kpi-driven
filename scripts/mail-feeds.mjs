@@ -70,20 +70,19 @@ function safeLink(href) {
 // The palette matches the light theme of the board.
 const css = {
   wrap: "max-width:600px;margin:0 auto;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#172e28;line-height:1.5;",
-  kicker: "margin:0;font-family:Menlo,Consolas,monospace;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;color:#a94327;",
-  title: "margin:6px 0 4px;font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:30px;line-height:1.15;color:#172e28;",
+  kicker: "margin:0;font-size:14px;color:#52635b;",
+  title: "margin:2px 0 4px;font-size:24px;font-weight:700;line-height:1.2;color:#172e28;",
   muted: "margin:0;font-size:14px;color:#52635b;",
-  day: "margin:28px 0 0;padding-bottom:6px;border-bottom:1px solid #c9d0c2;font-family:Menlo,Consolas,monospace;font-size:12px;font-weight:normal;letter-spacing:0.1em;text-transform:uppercase;color:#a94327;",
+  day: "margin:26px 0 0;padding-bottom:6px;border-bottom:1px solid #9da99d;font-size:15px;font-weight:700;color:#172e28;",
   list: "list-style:none;margin:0;padding:0;",
-  item: "margin:0;padding:16px 0;border-bottom:1px solid #e3e7dc;",
-  name: "margin:0;font-family:Georgia,'Times New Roman',serif;font-size:20px;line-height:1.25;",
+  item: "margin:0;padding:14px 0;border-bottom:1px solid #e3e7dc;",
+  name: "margin:0;font-size:17px;font-weight:600;line-height:1.35;",
   link: "color:#144c3b;text-decoration:none;",
   meta: "margin:6px 0 0;font-size:14px;color:#52635b;",
   food: "margin:8px 0 0;font-size:13px;font-weight:600;color:#8a3d12;",
-  why: "margin:6px 0 0;font-size:13px;color:#144c3b;",
   actions: "margin:10px 0 0;font-size:14px;",
   action: "color:#144c3b;font-weight:600;",
-  footer: "margin:28px 0 0;padding-top:16px;border-top:3px double #9da99d;font-size:14px;",
+  footer: "margin:28px 0 0;padding-top:16px;border-top:1px solid #c9d0c2;font-size:14px;",
 };
 
 function foodLine(event) {
@@ -112,7 +111,6 @@ function renderEvent(event) {
     `<li style="${css.item}"><p style="${css.name}">${title}</p>` +
     `<p style="${css.meta}">${details}</p>` +
     (food ? `<p style="${css.food}">${escape(food)}</p>` : "") +
-    `<p style="${css.why}">${escape(event.reason)}</p>` +
     `<p style="${css.actions}">${calendar}${listing}</p></li>`
   );
 }
@@ -188,7 +186,7 @@ function officialListingsByUrl(events) {
 // original year, start, end and room even when the source changes.
 const publishedRows = [
   /<li><p><strong><a href="([^"<]+)">([^<]*)<\/a><\/strong><br>([^<]*)<br>[^<]*<br><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)">Add to Google Calendar<\/a><\/p><\/li>/g,
-  /<li style="[^"<]*"><p style="[^"<]*"><a href="([^"<]+)" style="[^"<]*">([^<]*)<\/a><\/p><p style="[^"<]*">([^<]*)<\/p>(?:<p style="[^"<]*">[^<]*<\/p>){1,2}<p style="[^"<]*"><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)" style="[^"<]*">Add to Google Calendar<\/a>(?: · <a href="[^"<]+" style="[^"<]*">Event details<\/a>)?<\/p><\/li>/g,
+  /<li style="[^"<]*"><p style="[^"<]*"><a href="([^"<]+)" style="[^"<]*">([^<]*)<\/a><\/p><p style="[^"<]*">([^<]*)<\/p>(?:<p style="[^"<]*">[^<]*<\/p>){0,2}<p style="[^"<]*"><a href="https:\/\/calendar\.google\.com\/calendar\/render\?([^"<]+)" style="[^"<]*">Add to Google Calendar<\/a>(?: · <a href="[^"<]+" style="[^"<]*">Event details<\/a>)?<\/p><\/li>/g,
 ];
 
 function removeArchivedCrossListings(edition, listings) {
@@ -219,23 +217,20 @@ function removeArchivedCrossListings(edition, listings) {
 
 function newEdition(events, profile, period, id) {
   const picks = pickEdition(events, profile, now);
-  const edition = { daily: "Daily", weekly: "Weekly", monthly: "Monthly" }[
-    profile.frequency
-  ];
   const topics = profile.interests.join(" · ") || "All campus topics";
   const settings = new URL("#preferences", site).href;
   const summary = picks.length
     ? renderDays(picks)
-    : `<p style="${css.meta}">No new matches turned up in the latest campus listings. The board has everything else happening on campus.</p>`;
+    : `<p style="${css.meta}">Nothing new for your topics this time. Everything else on campus is on the site.</p>`;
   const body =
     `<div style="${css.wrap}">` +
-    `<p style="${css.kicker}">Berkeley Bulletin · ${edition} edition</p>` +
+    `<p style="${css.kicker}">Berkeley Bulletin · your ${profile.frequency} email</p>` +
     `<h1 style="${css.title}">${escape(periodLabel(profile.frequency, period))}</h1>` +
     `<p style="${css.muted}">${escape(topics)}</p>` +
     summary +
-    `<p style="${css.footer}"><a href="${escape(site.href)}" style="${css.action}">Open the board</a> · ` +
-    `<a href="${escape(settings)}" style="${css.action}">Change topics or frequency</a></p>` +
-    `<p style="${css.muted}">Listings come from the UC Berkeley Events calendar. Check each event’s official page for changes. Use the unsubscribe link in this email to stop receiving it.</p>` +
+    `<p style="${css.footer}"><a href="${escape(site.href)}" style="${css.action}">See all events</a> · ` +
+    `<a href="${escape(settings)}" style="${css.action}">Change topics</a></p>` +
+    `<p style="${css.muted}">From the UC Berkeley Events calendar. Details change, so check the event page before you go. To stop these emails, use the unsubscribe link below.</p>` +
     `</div>`;
   return {
     period,
