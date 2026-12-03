@@ -183,25 +183,44 @@ function eventRow(e, note = "") {
     "</a></div></article>"
   );
 }
-// Exhibits are published as one all-day record per day. Gather them in a
-// single collapsible strip so they do not fill the top of every day.
+// Exhibits are published as one all-day record per day, and gyms, pools and
+// buildings publish their hours as a session on almost every day. Gather
+// these schedules in one collapsible strip so the board leads with events.
+// A weekly seminar meets on four or five days in the window and stays listed.
+const SCHEDULE_DAYS = 10;
 let ongoingOpen = false;
 let recurring = { source: null, lastDay: new Map() };
-function recurringExhibits() {
+function recurringSchedules() {
   if (recurring.source === data.events) return recurring.lastDay;
   const days = new Map();
   const lastDay = new Map();
   for (const e of data.events) {
-    if (!e.allDay) continue;
-    const set = days.get(e.title) || new Set();
+    const key = (e.allDay ? "day|" : "timed|") + e.title;
+    const set = days.get(key) || new Set();
     set.add(dayKey(e.start));
-    days.set(e.title, set);
+    days.set(key, set);
     const end = e.end ? Date.parse(e.end) - 1 : Date.parse(e.start);
-    if (!(lastDay.get(e.title) >= end)) lastDay.set(e.title, end);
+    if (!(lastDay.get(key) >= end)) lastDay.set(key, end);
   }
-  for (const [title, set] of days) if (set.size < 2) lastDay.delete(title);
+  for (const [key, set] of days)
+    if (set.size < (key.startsWith("day|") ? 2 : SCHEDULE_DAYS))
+      lastDay.delete(key);
   recurring = { source: data.events, lastDay };
   return lastDay;
+}
+const scheduleKey = (e) => (e.allDay ? "day|" : "timed|") + e.title;
+function scheduleNote(e, lastDay) {
+  const through = fmt(lastDay.get(scheduleKey(e)), {
+    month: "short",
+    day: "numeric",
+  });
+  if (e.allDay) return "Daily through " + through;
+  return (
+    "Next " +
+    fmt(e.start, { weekday: "short", hour: "numeric", minute: "2-digit" }) +
+    " · through " +
+    through
+  );
 }
 const isoDay = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Los_Angeles",
@@ -286,8 +305,8 @@ function render() {
     : "";
   $("#list-title").textContent =
     mode === "saved" ? "Saved events" : "The bulletin board";
-  const lastDay = mode === "saved" ? new Map() : recurringExhibits();
-  const ongoing = rows.filter((e) => e.allDay && lastDay.has(e.title));
+  const lastDay = mode === "saved" ? new Map() : recurringSchedules();
+  const ongoing = rows.filter((e) => lastDay.has(scheduleKey(e)));
   const listed = ongoing.length ? rows.filter((e) => !ongoing.includes(e)) : rows;
   $("#results-summary").textContent =
     listed.length +
@@ -301,18 +320,14 @@ function render() {
       (ongoingOpen || search || topic ? " open" : "") +
       "><summary>" +
       glyph("library") +
-      "<span>Ongoing exhibits</span><span class=\"ongoing-count\">" +
+      "<span>Exhibits & recurring hours</span><span class=\"ongoing-count\">" +
       ongoing.length +
-      " open daily</span>" +
+      (ongoing.length === 1 ? " listing" : " listings") +
+      "</span>" +
       glyph("chevron") +
       "</summary>" +
       ongoing
-        .map((e) =>
-          eventRow(
-            e,
-            "Daily through " + fmt(lastDay.get(e.title), { month: "short", day: "numeric" }),
-          ),
-        )
+        .map((e) => eventRow(e, scheduleNote(e, lastDay)))
         .join("") +
       "</details>";
     markup = strip + markup;
