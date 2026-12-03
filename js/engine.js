@@ -283,11 +283,41 @@ export function rankEvents(events, profile = {}, now = new Date()) {
   );
 }
 
+// Without chosen topics, an edition features the period's most distinctive
+// programs: listings whose title or official category names a topic, never
+// exhibits or facility hours that repeat across many days.
+function highlights(events, ranked, count) {
+  const days = new Map();
+  for (const event of events) {
+    const key = event.title;
+    const set = days.get(key) || new Set();
+    set.add(localDate(event.start));
+    days.set(key, set);
+  }
+  const repeats = (event) => days.get(event.title).size >= (event.allDay ? 2 : 10);
+  const strength = (event) =>
+    Math.max(0, ...Object.values(event.topicWeights || {})) * 10 +
+    (event.tags || []).length;
+  const order = new Map(ranked.map((event, index) => [event, index]));
+  const chosen = ranked
+    .filter((event) => !repeats(event) && strength(event) >= 20)
+    .sort(
+      (a, b) =>
+        strength(b) - strength(a) ||
+        Date.parse(a.start) - Date.parse(b.start) ||
+        a.title.localeCompare(b.title),
+    )
+    .slice(0, count);
+  return chosen.length
+    ? chosen.sort((a, b) => order.get(a) - order.get(b))
+    : ranked.slice(0, count);
+}
+
 // An edition keeps its strongest matches across the whole period, then lists
 // them in date order like the board.
 export function pickEdition(events, profile = {}, now = new Date(), count = 5) {
   const ranked = rankEvents(events, profile, now);
-  if (!ranked.some((event) => event.score)) return ranked.slice(0, count);
+  if (!ranked.some((event) => event.score)) return highlights(events, ranked, count);
   const order = new Map(ranked.map((event, index) => [event, index]));
   const chosen = new Set(
     [...ranked]

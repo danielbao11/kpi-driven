@@ -321,3 +321,20 @@ test("For you lists matches by day and editions keep their strongest picks in da
     ["Strong today", "Strong next week"],
   );
 });
+
+test("an all-topics edition features distinct programs over repeating schedules", () => {
+  const titled = { tags: ["Research"], topicWeights: { Research: 3 } };
+  const listings = [
+    event("Building Hours", "2027-01-31T07:00:00-08:00", { end: "2027-01-31T22:00:00-08:00" }),
+    ...Array.from({ length: 12 }, (_, i) =>
+      event("Building Hours", `2027-02-${String(i + 1).padStart(2, "0")}T07:00:00-08:00`),
+    ),
+    event("Staff training", "2027-01-31T10:00:00-08:00", { tags: ["Workshops"], topicWeights: { Workshops: 1 } }),
+    event("Keynote lecture", "2027-02-05T16:00:00-08:00", titled),
+    event("Panel on careers", "2027-02-02T12:00:00-08:00", { tags: ["Careers"], topicWeights: { Careers: 3 } }),
+  ];
+  assert.deepEqual(
+    pickEdition(listings, {}, morning, 5).map((e) => e.title),
+    ["Panel on careers", "Keynote lecture"],
+  );
+});
