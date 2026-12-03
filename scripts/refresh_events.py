@@ -32,30 +32,47 @@ TOPICS = {
 TOPICS = {topic: re.compile(pattern, re.I) for topic, pattern in TOPICS.items()}
 
 
+BLOCKS = {"p", "br", "div", "li", "h1", "h2", "h3", "h4", "h5", "h6", "tr"}
+
+
 class ReadText(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.parts = []
 
     def handle_starttag(self, tag, attrs):
-        if tag in {"p", "br", "div", "li"}:
-            self.parts.append(" ")
+        if tag in BLOCKS:
+            self.parts.append("\n")
 
     def handle_endtag(self, tag):
-        if tag in {"p", "div", "li"}:
-            self.parts.append(" ")
+        if tag in BLOCKS:
+            self.parts.append("\n")
 
     def handle_data(self, data):
         self.parts.append(data)
 
 
-def plain(value):
+def plain(value, sentences=False):
+    """Flatten markup to one line. With sentences=True, a paragraph or line
+    break that ends without punctuation becomes a sentence break, so
+    "RSVP for the link<br>This workshop" reads "RSVP for the link. This workshop"."""
     if not value:
         return ""
     parser = ReadText()
     parser.feed(str(value))
     # Some teams paste an en/em dash directly against a word.
-    return " ".join(html.unescape("".join(parser.parts)).replace("—", " - ").split())
+    text = html.unescape("".join(parser.parts)).replace("—", " - ")
+    blocks = [" ".join(block.split()) for block in text.split("\n")]
+    blocks = [block for block in blocks if block]
+    if not sentences:
+        return " ".join(blocks)
+    result = ""
+    for block in blocks:
+        if result:
+            ends = re.search(r"[.!?:;…,\-–(\[\"“'‘/]$", result)
+            result += " " if ends else ". "
+        result += block
+    return result
 
 
 def excerpt(text, limit=270):
@@ -75,7 +92,8 @@ def convert(row):
         # exclusive boundary so the ranking and calendar export agree.
         end = (end or start).replace(hour=0, minute=0, second=0) + timedelta(days=1)
     title = plain(row["title"])
-    summary, details = plain(row.get("summary")), plain(row.get("description"))
+    summary = plain(row.get("summary"), sentences=True)
+    details = plain(row.get("description"), sentences=True)
     organizer = plain(row.get("group_title")) or SOURCE["name"]
     labels = " ".join(plain(label) for key in ("tags", "event_types") for label in (row.get(key) or []))
     # Introductions and boilerplate often describe an invited speaker's past

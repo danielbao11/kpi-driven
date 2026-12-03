@@ -63,6 +63,15 @@ class ConvertTests(unittest.TestCase):
         self.assertLessEqual(len(event["description"]), 270)
         self.assertTrue(event["description"].endswith("…"))
 
+    def test_line_breaks_become_sentence_breaks_in_descriptions(self):
+        event = convert(row(summary="<p>RSVP to get the Zoom link</p><p>This workshop covers AI.</p>"))
+        self.assertEqual(event["description"], "RSVP to get the Zoom link. This workshop covers AI.")
+        event = convert(row(summary="Speakers:<br>Ada Lovelace<br>Alan Turing"))
+        self.assertEqual(event["description"], "Speakers: Ada Lovelace. Alan Turing")
+
+    def test_locations_are_not_given_sentence_breaks(self):
+        self.assertEqual(convert(row(location="Soda Hall<br>Room 306"))["location"], "Soda Hall Room 306")
+
 
 if __name__ == "__main__":
     unittest.main()
