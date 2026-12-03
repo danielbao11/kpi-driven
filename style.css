@@ -33,11 +33,36 @@
   --paper: #fbfaf5;
   --ink: #172e28;
   --green: #144c3b;
-  --green-dark: #0d392d;
   --muted: #52635b;
   --red: #a94327;
   --line: #c9d0c2;
   --pale: #edf0e4;
+  --accent: #144c3b;
+  --accent-hover: #0d392d;
+  --on-accent: #ffffff;
+  --focus: #b3512a;
+  --field: #fffefa;
+  --hover: #e6eddf;
+  --rule-hero: #809285;
+  --ink-soft: #42564c;
+  --line-mid: #b0bba6;
+  --line-strong: #9da99d;
+  --postcard: #fbf7e9;
+  --postcard-shadow: #dce0d1;
+  --photo-mat: #bfccad;
+  --postmark: #713e23;
+  --slip-ink: #294d3d;
+  --bookmark: #b8cbb6;
+  --edition: #eeefe3;
+  --stamp: #4d715b;
+  --shadow: #0d302a33;
+  --backdrop: rgb(18 39 30 / 0.45);
+  --chip-on: #dfead9;
+  --chip-on-ink: #143f30;
+  --mail: #f4f4e9;
+  --toast: #183b30;
+  --toast-ink: #ffffff;
+  color-scheme: light;
   --mono: Plex, monospace;
   --serif: Instrument, Georgia, serif;
   --sans: DM, Arial, sans-serif;
@@ -79,7 +104,7 @@ a {
   color: var(--green);
 }
 :focus-visible {
-  outline: 3px solid #b3512a;
+  outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
 button:disabled {
@@ -147,7 +172,7 @@ button:hover {
 .skip:focus {
   position: fixed;
   z-index: 20;
-  background: white;
+  background: var(--field);
   padding: 12px;
 }
 .wrap {
@@ -225,7 +250,7 @@ button:hover {
 }
 .top-email:hover,
 .button.outline:hover {
-  background: #e6eddf;
+  background: var(--hover);
 }
 .top-email i svg {
   width: 16px;
@@ -237,7 +262,7 @@ button:hover {
   align-items: center;
   gap: clamp(36px, 6vw, 100px);
   padding: clamp(34px, 4vw, 63px) 1.3% clamp(34px, 4vw, 61px);
-  border-bottom: 3px double #809285;
+  border-bottom: 3px double var(--rule-hero);
   position: relative;
 }
 .hero-copy {
@@ -278,7 +303,7 @@ button:hover {
 .hero p {
   max-width: 420px;
   font-size: clamp(16px, 1.25vw, 19px);
-  color: #42564c;
+  color: var(--ink-soft);
   line-height: 1.48;
 }
 .hero .button {
@@ -296,13 +321,13 @@ button:hover {
   line-height: 1.3;
 }
 .button.primary {
-  color: white;
-  background: var(--green);
-  border-color: var(--green);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .button.primary:hover {
-  background: var(--green-dark);
-  color: white;
+  background: var(--accent-hover);
+  color: var(--on-accent);
 }
 .button i svg {
   width: 17px;
@@ -313,16 +338,16 @@ button:hover {
   width: 100%;
   max-width: 520px;
   justify-self: end;
-  border: 1px solid #aab39e;
+  border: 1px solid var(--line-mid);
   padding: 9px 9px 0;
-  background: #fbf7e9;
-  box-shadow: 3px 4px 0 #dce0d1;
+  background: var(--postcard);
+  box-shadow: 3px 4px 0 var(--postcard-shadow);
   transform: rotate(1.1deg);
 }
 .photo-mat {
   position: relative;
   overflow: hidden;
-  background: #bfccad;
+  background: var(--photo-mat);
 }
 .campus-photo {
   display: block;
@@ -339,7 +364,7 @@ button:hover {
   font: 11px/1.1 var(--mono);
   letter-spacing: 0.07em;
   text-transform: uppercase;
-  color: #435446;
+  color: var(--ink-soft);
 }
 .postmark {
   position: absolute;
@@ -347,7 +372,7 @@ button:hover {
   top: 6%;
   width: 26%;
   transform: rotate(9deg);
-  color: #713e23;
+  color: var(--postmark);
   opacity: 0.89;
   mix-blend-mode: multiply;
 }
@@ -411,7 +436,7 @@ button:hover {
   justify-content: space-between;
   gap: 8px;
   margin: 16px 0 0;
-  border-bottom: 1px solid #9da99d;
+  border-bottom: 1px solid var(--line-strong);
 }
 .view-modes {
   display: flex;
@@ -526,10 +551,10 @@ button:hover {
   align-items: center;
   justify-content: center;
   min-height: 64px;
-  background: #edf0e5;
-  border: 1px solid #ccd5c5;
+  background: var(--pale);
+  border: 1px solid var(--line);
   border-radius: 3px;
-  color: #294d3d;
+  color: var(--slip-ink);
 }
 .date-slip span {
   font: 11px/1.2 var(--mono);
@@ -636,7 +661,7 @@ button:hover {
   display: grid;
   place-items: center;
   border-radius: 4px;
-  color: #5b6b61;
+  color: var(--muted);
   width: 36px;
   height: 36px;
 }
@@ -645,7 +670,7 @@ button:hover {
   background: var(--pale);
 }
 .row-save[aria-pressed="true"] svg {
-  fill: #b8cbb6;
+  fill: var(--bookmark);
 }
 .reason {
   font-size: 13px;
@@ -656,8 +681,8 @@ button:hover {
   margin-top: 20px;
 }
 .edition {
-  background: #eeefe3;
-  border: 1px solid #bac4af;
+  background: var(--edition);
+  border: 1px solid var(--line-mid);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -685,7 +710,7 @@ button:hover {
 }
 .edition-stamp {
   transform: rotate(7deg);
-  color: #4d715b;
+  color: var(--stamp);
 }
 .edition-stamp svg {
   width: 38px;
@@ -707,7 +732,7 @@ button:hover {
 }
 .edition dl {
   margin: 18px 0 16px;
-  border-block: 1px dashed #a7b5a0;
+  border-block: 1px dashed var(--line-mid);
   padding: 8px 0;
 }
 .edition dl > div {
@@ -776,8 +801,8 @@ footer b {
   padding: 8px 0;
 }
 dialog {
-  border: 1px solid #9cae9d;
-  box-shadow: 0 20px 100px #0d302a33;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 20px 100px var(--shadow);
   border-radius: 9px;
   background: var(--paper);
   color: var(--ink);
@@ -787,7 +812,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgb(18 39 30 / 0.45);
+  background: var(--backdrop);
 }
 dialog[open] {
   animation: arrive 0.16s ease-out;
@@ -840,8 +865,8 @@ fieldset legend,
 input:not([type="radio"]),
 textarea {
   display: block;
-  background: #fffefa;
-  border: 1px solid #9da99a;
+  background: var(--field);
+  border: 1px solid var(--line-strong);
   color: var(--ink);
   padding: 11px 12px;
   border-radius: 4px;
@@ -873,19 +898,19 @@ fieldset legend {
 }
 .chip,
 .radio-chip {
-  border: 1px solid #aeb9a8;
+  border: 1px solid var(--line-mid);
   border-radius: 20px;
   padding: 8px 11px;
   min-height: 39px;
-  color: #374c3f;
+  color: var(--ink-soft);
   font-size: 14px;
-  background: #fffefa;
+  background: var(--field);
 }
 .chip[aria-pressed="true"],
 .radio-chip:has(:checked) {
-  background: #dfead9;
+  background: var(--chip-on);
   border-color: var(--green);
-  color: #143f30;
+  color: var(--chip-on-ink);
   font-weight: 600;
 }
 .radio-chip {
@@ -935,7 +960,7 @@ fieldset legend {
   line-height: 1.55;
 }
 .paper-mail {
-  background: #f4f4e9;
+  background: var(--mail);
   border: 1px solid var(--line);
   padding: 18px 20px;
   margin: 16px 0;
@@ -1009,8 +1034,8 @@ fieldset legend {
   transform: translate(-50%, 8px);
   max-width: min(92vw, 520px);
   width: max-content;
-  background: #183b30;
-  color: #fff;
+  background: var(--toast);
+  color: var(--toast-ink);
   padding: 10px 17px;
   border-radius: 4px;
   font-size: 14px;
@@ -1345,4 +1370,49 @@ fieldset legend {
 
 .delivery-note {
   margin: 12px 0 22px;
+}
+
+/* Dark mode follows the device setting. */
+@media (prefers-color-scheme: dark) {
+  :root {
+  --paper: #111916;
+  --ink: #e4ebe5;
+  --green: #92d1b0;
+  --muted: #9fb1a7;
+  --red: #e8916f;
+  --line: #2d3a34;
+  --pale: #1b2622;
+  --food: #f3b88d;
+  --food-bg: #3a2519;
+  --food-line: #5c3a27;
+  --accent: #2f7d5c;
+  --accent-hover: #38946d;
+  --on-accent: #ffffff;
+  --focus: #ec8f63;
+  --field: #17211d;
+  --hover: #1e2b26;
+  --rule-hero: #4a5c53;
+  --ink-soft: #c3cfc7;
+  --line-mid: #3a4a42;
+  --line-strong: #4b5e54;
+  --postcard: #1a2420;
+  --postcard-shadow: #080c0a;
+  --photo-mat: #29362f;
+  --postmark: #e2a57d;
+  --slip-ink: #bcdbc9;
+  --bookmark: #3d6c56;
+  --edition: #17221e;
+  --stamp: #92bda4;
+  --shadow: #00000099;
+  --backdrop: rgb(0 0 0 / 0.6);
+  --chip-on: #1e3a2d;
+  --chip-on-ink: #cdeedb;
+  --mail: #16201c;
+  --toast: #dfe9e2;
+  --toast-ink: #10201a;
+  color-scheme: dark;
+  }
+  .campus-photo {
+    filter: brightness(0.86) contrast(1.05);
+  }
 }
