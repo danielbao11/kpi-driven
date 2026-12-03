@@ -51,11 +51,38 @@
     </header>
     <main class="wrap" id="board-page">
       <section class="hero" aria-labelledby="hero-heading">
-        <h1 id="hero-heading">Upcoming in Berkeley</h1>
-        <p>Stay up to date on talks, workshops, and free food around campus.</p>
-        <button class="button primary" type="button" data-action="preferences">
-          <i data-icon="sliders"></i>Pick your topics
-        </button>
+        <div class="hero-copy">
+          <h1 id="hero-heading">Upcoming in Berkeley</h1>
+          <p>Stay up to date on talks, workshops, and free food around campus.</p>
+          <button class="button primary" type="button" data-action="preferences">
+            <i data-icon="sliders"></i>Pick your topics
+          </button>
+        </div>
+        <figure class="postcard">
+          <div class="photo-mat">
+            <img
+              class="campus-photo"
+              src="./assets/memorial-glade.webp"
+              alt="Sather Tower rises behind Doe Library and the paths of Memorial Glade."
+            />
+            <div class="postmark" aria-hidden="true">
+              <svg viewBox="0 0 150 73">
+                <g fill="none" stroke="currentColor" stroke-width="1.4">
+                  <circle cx="39" cy="36" r="31" />
+                  <circle cx="39" cy="36" r="26" />
+                  <path
+                    d="M14 35h50M16 41h46M71 27c18-11 30 10 51 1s24-5 26-4M71 33c18-11 30 10 51 1s24-5 26-4M71 39c18-11 30 10 51 1s24-5 26-4M71 45c18-11 30 10 51 1s24-5 26-4"
+                  />
+                </g>
+                <text x="39" y="29" text-anchor="middle">BERKELEY</text>
+                <text x="39" y="52" text-anchor="middle">CALIF.</text>
+              </svg>
+            </div>
+          </div>
+          <figcaption>
+            <span>Memorial Glade</span><span>Berkeley, CA</span>
+          </figcaption>
+        </figure>
       </section>
       <div class="desk">
         <section id="listings" aria-labelledby="list-title">
@@ -116,7 +143,12 @@
         </section>
         <aside>
           <section class="edition" aria-labelledby="edition-title">
-            <h2 id="edition-title">Get it by email</h2>
+            <div class="airmail"></div>
+            <div class="edition-inside">
+            <div class="edition-head">
+              <h2 id="edition-title">Get it by email</h2>
+              <i class="edition-stamp" data-icon="mailstamp"></i>
+            </div>
             <p>
               A short email with events that match your topics, as often as
               you want.
@@ -137,6 +169,7 @@
             <button type="button" class="text-action" data-action="preferences">
               Change topics
             </button>
+            </div>
           </section>
           <p class="source-note" id="source-info">
             From the UC Berkeley Events calendar.
@@ -159,7 +192,21 @@
         most of a resource is knowing it exists, so we hope this serves as a
         valuable resource :)
       </p>
-      <p class="about-note">A student project, not affiliated with UC Berkeley.</p>
+      <p class="about-note">
+        A student project, not affiliated with UC Berkeley. Campus photo by
+        <a
+          href="https://commons.wikimedia.org/wiki/File:UCBerkeleyCampus.jpg"
+          target="_blank"
+          rel="noopener"
+          >Charlie Nguyen</a
+        >, licensed under
+        <a
+          href="https://creativecommons.org/licenses/by/2.0/"
+          target="_blank"
+          rel="noopener"
+          >CC BY 2.0</a
+        >, cropped and tinted.
+      </p>
       <a class="button primary about-back" href="#listings" data-browse
         >See what’s coming up</a
       >

@@ -39,4 +39,4 @@ node scripts/mail-feeds.mjs --out _site/feeds
 
 ## Credits
 
-Designed and built by Daniel, Irene, Paul and Kate for Codebase’s Fall 2026 Ramp Up Program. DM Sans is bundled with its SIL Open Font License in the assets directory. This is an independent student project, not affiliated with UC Berkeley.
+Designed and built by Daniel, Irene, Paul and Kate for Codebase’s Fall 2026 Ramp Up Program. Campus photo by [Charlie Nguyen (brainchildvn)](https://commons.wikimedia.org/wiki/File:UCBerkeleyCampus.jpg), licensed under [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), cropped and tinted. DM Sans is bundled with its SIL Open Font License in the assets directory. This is an independent student project, not affiliated with UC Berkeley.

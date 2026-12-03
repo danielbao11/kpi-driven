@@ -32,6 +32,11 @@
   --line-strong: #9da99d;
   --bookmark: #b8cbb6;
   --edition: #eeefe3;
+  --postcard: #fbf7e9;
+  --postcard-shadow: #dce0d1;
+  --photo-mat: #bfccad;
+  --postmark: #713e23;
+  --stamp: #4d715b;
   --shadow: #0d302a33;
   --backdrop: rgb(18 39 30 / 0.45);
   --chip-on: #dfead9;
@@ -232,8 +237,72 @@ button:hover {
   height: 16px;
 }
 .hero {
-  padding: clamp(28px, 4vw, 44px) 0 clamp(22px, 3vw, 30px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 6vw, 96px);
+  padding: clamp(30px, 4vw, 56px) 0 clamp(30px, 4vw, 52px);
   border-bottom: 1px solid var(--line);
+}
+.hero-copy {
+  min-width: 0;
+}
+/* The campus photo as a slightly tilted postcard. */
+.postcard {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  justify-self: end;
+  border: 1px solid var(--line-mid);
+  padding: 9px 9px 0;
+  background: var(--postcard);
+  box-shadow: 3px 4px 0 var(--postcard-shadow);
+  transform: rotate(1.1deg);
+}
+.photo-mat {
+  position: relative;
+  overflow: hidden;
+  background: var(--photo-mat);
+}
+.campus-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.23;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.postcard figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 2px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.postmark {
+  position: absolute;
+  right: 0;
+  top: 6%;
+  width: 26%;
+  transform: rotate(9deg);
+  color: var(--postmark);
+  opacity: 0.89;
+  mix-blend-mode: multiply;
+}
+.postmark svg {
+  width: 100%;
+  display: block;
+}
+.postmark text {
+  fill: currentColor;
+  font: 700 7px var(--sans);
+  letter-spacing: 0.5px;
+}
+:root[data-theme="dark"] .campus-photo {
+  filter: brightness(0.86) contrast(1.05);
+}
+:root[data-theme="dark"] .postmark {
+  mix-blend-mode: normal;
 }
 .eyebrow {
   font-size: 14px;
@@ -544,8 +613,36 @@ button:hover {
 .edition {
   background: var(--edition);
   border: 1px solid var(--line-mid);
-  border-radius: 8px;
-  padding: 20px clamp(18px, 2vw, 24px) 16px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.airmail {
+  height: 5px;
+  background: repeating-linear-gradient(
+    127deg,
+    #567763 0 8px,
+    transparent 8px 16px,
+    #b86c50 16px 24px,
+    transparent 24px 32px
+  );
+}
+.edition-inside {
+  padding: 20px clamp(18px, 2vw, 26px) 16px;
+}
+.edition-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.edition-stamp {
+  transform: rotate(7deg);
+  color: var(--stamp);
+  margin-top: -2px;
+}
+.edition-stamp svg {
+  width: 34px;
+  height: 27px;
 }
 .edition h2 {
   font-size: 19px;
@@ -561,7 +658,7 @@ button:hover {
 }
 .edition dl {
   margin: 18px 0 16px;
-  border-block: 1px solid var(--line);
+  border-block: 1px dashed var(--line-mid);
   padding: 8px 0;
 }
 .edition dl > div {
@@ -1011,7 +1108,27 @@ fieldset legend {
     display: none;
   }
   .hero {
-    padding: 22px 0 20px;
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 22px 0 24px;
+  }
+  .postcard {
+    justify-self: center;
+    width: calc(100% - 6px);
+    max-width: none;
+    transform: rotate(0.65deg);
+    padding: 5px 5px 0;
+  }
+  .campus-photo {
+    aspect-ratio: 3.2;
+    object-position: 50% 8%;
+  }
+  .postcard figcaption {
+    padding: 5px 2px;
+    font-size: 11px;
+  }
+  .postmark {
+    width: 21%;
   }
   .hero h1 {
     font-size: 28px;
@@ -1153,9 +1270,24 @@ fieldset legend {
   height: 15px;
   display: block;
 }
-@media (max-width: 380px) {
+@media (max-width: 660px) {
+  .brand {
+    font-size: 17px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 26px;
+    height: 26px;
+  }
+}
+@media (max-width: 420px) {
   .top-email .wide {
     display: none;
+  }
+}
+@media (max-width: 340px) {
+  .brand {
+    font-size: 15px;
   }
 }
 .delivery-note {
@@ -1185,6 +1317,11 @@ fieldset legend {
   --line-strong: #4b5e54;
   --bookmark: #3d6c56;
   --edition: #17221e;
+  --postcard: #1a2420;
+  --postcard-shadow: #080c0a;
+  --photo-mat: #29362f;
+  --postmark: #e2a57d;
+  --stamp: #92bda4;
   --shadow: #00000099;
   --backdrop: rgb(0 0 0 / 0.6);
   --chip-on: #1e3a2d;
