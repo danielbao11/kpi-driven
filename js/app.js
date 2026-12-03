@@ -103,6 +103,7 @@ function setMode(next, scroll = false) {
   mode = next;
   limit = 7;
   $("#topic").value = "";
+  $("#when").value = "";
   $("#search").value = "";
   render();
   if (scroll) {
@@ -234,6 +235,25 @@ function nextDayKey(key) {
   date.setUTCDate(date.getUTCDate() + 1);
   return date.toISOString().slice(0, 10);
 }
+// Pacific calendar days covered by a date filter, as [first, last] keys.
+function dateWindow(when, now) {
+  const today = dayKey(now);
+  const addDays = (key, count) => {
+    let next = key;
+    for (let i = 0; i < count; i++) next = nextDayKey(next);
+    return next;
+  };
+  // 0 = Sunday through 6 = Saturday, in Berkeley time.
+  const weekday = new Date(today + "T12:00:00Z").getUTCDay();
+  if (when === "today") return [today, today];
+  if (when === "weekend") {
+    if (weekday === 6) return [today, addDays(today, 1)];
+    if (weekday === 0) return [today, today];
+    const saturday = addDays(today, 6 - weekday);
+    return [saturday, addDays(saturday, 1)];
+  }
+  return [today, addDays(today, (7 - weekday) % 7)];
+}
 function dayHeading(key, todayKey, tomorrowKey, sample) {
   const label =
     key < todayKey
@@ -245,16 +265,20 @@ function dayHeading(key, todayKey, tomorrowKey, sample) {
           : fmt(sample, { weekday: "long", month: "short", day: "numeric" });
   return '<h3 class="day-head">' + safe(label) + "</h3>";
 }
-function withDayHeadings(rows, now) {
+function withDayHeadings(rows, now, floor = "") {
   const todayKey = dayKey(now);
   const tomorrowKey = nextDayKey(todayKey);
   let previous = "";
   return rows
     .map((e) => {
       let key = dayKey(e.start);
+      // An event already under way is listed under the first day shown.
+      if (key < floor) key = floor;
       if (key < todayKey) key = "0";
       const heading =
-        key === previous ? "" : dayHeading(key, todayKey, tomorrowKey, e.start);
+        key === previous
+          ? ""
+          : dayHeading(key, todayKey, tomorrowKey, key + "T12:00:00Z");
       previous = key;
       return heading + eventRow(e);
     })
@@ -263,6 +287,7 @@ function withDayHeadings(rows, now) {
 function render() {
   if (!ready) return;
   const topic = $("#topic").value,
+    when = $("#when").value,
     search = $("#search").value.trim().toLowerCase();
   const activeProfile = mode === "personal" ? profile : defaultProfile;
   const now = dateNow();
@@ -272,6 +297,13 @@ function render() {
   // Search all source records before choosing a representative for cross-listed events.
   let candidates = mode === "saved" ? upcomingSaved : data.events;
   if (topic) candidates = candidates.filter((e) => e.tags?.includes(topic));
+  if (when) {
+    const [first, last] = dateWindow(when, now);
+    candidates = candidates.filter((e) => {
+      const end = e.end ? Date.parse(e.end) - 1 : Date.parse(e.start);
+      return dayKey(e.start) <= last && dayKey(end) >= first;
+    });
+  }
   if (search) {
     candidates = candidates.filter((e) =>
       [
@@ -313,11 +345,15 @@ function render() {
     " upcoming " +
     (listed.length === 1 ? "event" : "events") +
     (ongoing.length ? " and " + ongoing.length + " ongoing" : "");
-  let markup = withDayHeadings(listed.slice(0, limit), now);
+  let markup = withDayHeadings(
+    listed.slice(0, limit),
+    now,
+    when ? dateWindow(when, now)[0] : "",
+  );
   if (ongoing.length) {
     const strip =
       '<details class="ongoing"' +
-      (ongoingOpen || search || topic ? " open" : "") +
+      (ongoingOpen || (search && !listed.length) ? " open" : "") +
       "><summary>" +
       glyph("library") +
       "<span>Exhibits & recurring hours</span><span class=\"ongoing-count\">" +
@@ -333,10 +369,10 @@ function render() {
     markup = strip + markup;
   }
   if (!rows.length) {
-    if (search || topic)
+    if (search || topic || when)
       markup = empty(
         "No listings match",
-        "Try another topic or clear your search.",
+        "Try another day or topic, or clear your search.",
         "reset",
         "Clear filters",
       );
@@ -700,6 +736,7 @@ const actions = {
   reset: () => {
     $("#search").value = "";
     $("#topic").value = "";
+    $("#when").value = "";
     limit = 7;
     render();
   },
@@ -843,6 +880,10 @@ document.addEventListener("submit", async (e) => {
 });
 
 $("#search").addEventListener("input", () => {
+  limit = 7;
+  render();
+});
+$("#when").addEventListener("change", () => {
   limit = 7;
   render();
 });

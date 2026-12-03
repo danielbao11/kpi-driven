@@ -119,12 +119,23 @@
                 For you
               </button>
             </div>
-            <label class="filter"
-              ><i data-icon="filter"></i
-              ><select id="topic" aria-label="Filter by topic">
-                <option value="">All topics</option></select
-              ><i data-icon="chevron"></i
-            ></label>
+            <div class="filters">
+              <label class="filter"
+                ><i data-icon="calendar"></i
+                ><select id="when" aria-label="Filter by date">
+                  <option value="">Any day</option>
+                  <option value="today">Today</option>
+                  <option value="weekend">This weekend</option>
+                  <option value="week">This week</option></select
+                ><i data-icon="chevron"></i
+              ></label>
+              <label class="filter"
+                ><i data-icon="filter"></i
+                ><select id="topic" aria-label="Filter by topic">
+                  <option value="">All topics</option></select
+                ><i data-icon="chevron"></i
+              ></label>
+            </div>
           </div>
           <div id="results-summary" class="sr" aria-live="polite"></div>
           <div id="records" aria-busy="true">
