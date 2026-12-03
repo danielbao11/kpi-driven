@@ -6,7 +6,7 @@ import html
 import json
 import re
 import subprocess
-import tempfile
+import sys
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -152,15 +152,26 @@ def read_page(url):
     return page
 
 
-def refresh(destination):
+def collect_snapshot():
     now = datetime.now(timezone.utc)
     start = now.astimezone(LOCAL).date()
     stop = start + timedelta(days=35)
     base = f"{CAMPUS}/live/json/events/start_date/{start}/end_date/{stop}/response_fields/{FIELDS}"
     records = {}
     page_num = 1
+    expected_pages = None
     while True:
         page = read_page(f"{base}?page={page_num}")
+        total_pages = page.get("meta", {}).get("total_pages")
+        if (type(total_pages) is not int or not 1 <= total_pages <= 100
+                or not isinstance(page.get("data"), list)):
+            raise ValueError("Invalid calendar pagination; preserving previous catalog")
+        if expected_pages is None:
+            expected_pages = total_pages
+        elif total_pages != expected_pages:
+            raise ValueError("Calendar pagination changed during refresh; preserving previous catalog")
+        if expected_pages > 1 and not page["data"]:
+            raise ValueError("Empty page in a paginated calendar; preserving previous catalog")
         for raw in page["data"]:
             event = convert(raw)
             if not event:
@@ -183,7 +194,7 @@ def refresh(destination):
                 event["tags"] = list(event["topicWeights"])
                 event["topicEvidence"] = evidence
             records[event["id"]] = event
-        if page_num >= int(page["meta"]["total_pages"]):
+        if page_num >= expected_pages:
             break
         page_num += 1
         if page_num > 100:
@@ -192,17 +203,38 @@ def refresh(destination):
         raise ValueError("Calendar yielded no upcoming events; preserving previous snapshot")
     events = sorted(records.values(), key=lambda e: (e["start"], e["title"]))
     payload = {"updatedAt": now.isoformat(timespec="seconds"), "sources": [SOURCE], "events": events}
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", encoding="utf8", dir=destination.parent, delete=False) as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
-        temp = Path(f.name)
-    temp.chmod(0o644)
-    temp.replace(destination)
-    print(f"Imported {len(events)} future or ongoing listings through {stop}.")
+    return payload
+
+
+def refresh(destination, database=False):
+    # Both modes share the same upstream fetching and normalization above.
+    payload = collect_snapshot()
+    # Script invocation adds scripts/ rather than the repository root to sys.path.
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    if database:
+        from database.pipeline import ingest_and_export
+        result, count = ingest_and_export(payload, destination)
+        state = "Imported" if result["imported"] else "Reused"
+        print(f"{state} database catalog; exported {count} events atomically.")
+    else:
+        from database.export import write_snapshot
+        count = write_snapshot(payload, destination)
+        print(f"Imported {count} future or ongoing listings into JSON.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=DATA)
+    parser.add_argument("--database", action="store_true", help="Ingest into PostgreSQL, then atomically export JSON; requires DATABASE_URL and psycopg")
+    args = parser.parse_args()
+    refresh(args.output, database=args.database)
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--output", type=Path, default=DATA)
-    refresh(cli.parse_args().output)
+    root = str(Path(__file__).resolve().parents[1])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from database.connection import cli
+    cli(main)
