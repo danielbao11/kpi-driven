@@ -1,3 +1,4 @@
+import { createChat } from "./chat-ui.js";
 import {
   INTERESTS,
   parsePreferences,
@@ -824,7 +825,24 @@ function preview() {
       'Get it by email</button><button class="button" data-action="preferences">Change topics</button></div>',
   );
 }
+const chat = createChat({
+  getContext: () => ({ events: data.events, profile, ready }),
+  openDetail: (id, back) => {
+    detail(id);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Back to conversation";
+    button.onclick = () => { panel.close(); back(); };
+    content.append(button);
+  },
+  savePreferences: async (next) => {
+    if (!await writePreferences(next)) throw new Error("Preferences could not be persisted");
+    profile = { ...next, interests: [...next.interests] };
+    syncEdition(); render();
+  },
+});
 const actions = {
+  chat: () => settingsReady.then(() => chat.open()),
   preferences: editPreferences,
   preview,
   subscribe: subscription,
@@ -1121,6 +1139,8 @@ async function initialize() {
       "Try again",
     );
     records.setAttribute("aria-busy", "false");
+  } finally {
+    chat.refresh();
   }
 }
 initialize();

@@ -3,13 +3,16 @@
 // trusting the browser's HTTP cache, so the site's modules always come from
 // the same deploy; the cache is only an offline fallback. Event data also has its own
 // offline copy in IndexedDB (see js/database.js).
-const CACHE = "berkeley-bulletin-v2";
+const CACHE = "berkeley-bulletin-v3-chat";
 const SHELL = [
   "./",
   "./index.html",
   "./style.css",
   "./manifest.webmanifest",
   "./js/app.js",
+  "./js/chat-ui.js",
+  "./js/chat-client.js",
+  "./js/chat-config.js",
   "./js/engine.js",
   "./js/database.js",
   "./js/mail.js",
