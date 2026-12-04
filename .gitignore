@@ -1,3 +1,16 @@
 _site/
 .DS_Store
 __pycache__/
+
+# Server-only credentials and local gateway state
+.env
+.env.*
+.venv/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+.local/
+node_modules/
+*.pem
+*.key

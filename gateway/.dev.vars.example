@@ -1,0 +1,10 @@
+# Copy to .dev.vars. Ignored; never send these values to the browser.
+GEMINI_API_KEY=
+DEMO_ACCESS_TOKEN=
+DEMO_ENABLED=false
+FREE_TIER_CONFIRMED=false
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FREE_RPM=0
+GEMINI_FREE_RPD=0
+GEMINI_FREE_TPM=0
+LOCAL_DEVELOPMENT=true

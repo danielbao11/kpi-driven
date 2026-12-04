@@ -1384,3 +1384,26 @@ fieldset legend {
   height: 19px;
   display: block;
 }
+
+/* Private Gemini conversation demo */
+.chat-dialog { width:min(620px,calc(100vw - 24px)); max-height:90dvh; padding:20px; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:12px; }
+.chat-dialog::backdrop {background:#0008}
+.chat-dialog header {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chat-dialog h2 {margin:0;font-size:24px}
+.chat-dialog label {display:block;margin:10px 0;font-size:14px}
+.chat-dialog input[type=password] {width:100%;box-sizing:border-box;margin:8px 0}
+.chat-dialog button,.chat-dialog input {font:inherit;color:var(--ink);background:var(--field,var(--paper));border:1px solid var(--line);border-radius:6px;padding:10px}
+.chat-dialog button {cursor:pointer}
+.chat-dialog button:disabled {opacity:.55;cursor:default}
+.chat-notice,.chat-status {font-size:13px;line-height:1.5;color:var(--muted)}
+.chat-log {max-height:36dvh;overflow:auto;overscroll-behavior:contain}
+.chat-bubble {white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;margin:8px 0;background:var(--pale);border-radius:8px;line-height:1.5}
+.chat-user {margin-left:30px;border:1px solid var(--line)}
+.chat-error {border:1px solid var(--line)}
+.chat-card {display:block;text-align:left;width:100%;margin-top:10px;white-space:normal}
+.chat-card span {display:block;font-size:13px;margin-top:4px}
+.chat-form {display:flex;gap:8px;margin:12px 0}.chat-form input {min-width:0;flex:1}
+.chat-starters {display:flex;gap:6px;flex-wrap:wrap}.chat-starters button {font-size:12px;padding:6px}
+@media(max-width:660px){.chat-dialog{padding:14px}.chat-log{max-height:30dvh}.chat-dialog h2{font-size:21px}}
+
+.chat-dialog input[type=checkbox] { display:inline-block; width:auto; margin-right:6px; }
